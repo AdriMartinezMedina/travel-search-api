@@ -158,6 +158,39 @@ h3 {
   }
 }
 
+/* "Versión móvil": two-column forms, full-width actions and sort toggles */
+@media (max-width: 599.98px) {
+  .panel {
+    padding: 18px 16px;
+  }
+
+  .search-form {
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+
+    .actions button {
+      flex: 1;
+      min-height: 48px;
+    }
+  }
+
+  .results-bar {
+    margin: 20px 0 12px;
+
+    > div {
+      width: 100%;
+    }
+
+    mat-button-toggle-group {
+      width: 100%;
+
+      mat-button-toggle {
+        flex: 1;
+      }
+    }
+  }
+}
+
 .result-list {
   display: grid;
   gap: 12px;
@@ -260,4 +293,21 @@ h3 {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* Bottom sheet of the Explorer's endpoint picker (phone) */
+.endpoint-sheet .mat-bottom-sheet-container {
+  max-height: 75dvh;
+  padding: 8px 8px 16px;
+  border-radius: 22px 22px 0 0;
+
+  &::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: 2px auto 10px;
+    border-radius: 999px;
+    background: var(--mat-sys-outline-variant);
+  }
 }

@@ -31,7 +31,8 @@ import { BookingHistory } from '../../core/state/booking-history';
 import { hotelInitials } from '../../shared/initials';
 import { addDays, parseIsoDate, toIsoDate, today } from '../../shared/dates';
 import { errorMessage } from '../../shared/form-errors';
-import { EmptyState, PageHeader, ProblemAlert } from '../../shared/ui';
+import { EmptyState, PageHeader, ProblemAlert, SearchSummary } from '../../shared/ui';
+import { compactViewport } from '../../shared/viewport';
 import { BookHotelDialog } from './book-hotel-dialog';
 
 @Component({
@@ -53,6 +54,7 @@ import { BookHotelDialog } from './book-hotel-dialog';
     PageHeader,
     ProblemAlert,
     EmptyState,
+    SearchSummary,
   ],
   templateUrl: './hotel-search.html',
   styleUrl: './hotel-search.scss',
@@ -89,6 +91,10 @@ export class HotelSearchPage implements OnInit {
     maxPricePerNight: new FormControl<number | null>(null, [Validators.min(1)]),
     sort: new FormControl<HotelSort>('PRICE', { nonNullable: true }),
   });
+
+  /** On a phone the form folds into a summary once there are results. */
+  protected readonly compact = compactViewport();
+  protected readonly editing = signal(false);
 
   protected readonly loading = signal(false);
   protected readonly error = signal<ApiError | null>(null);
@@ -133,6 +139,7 @@ export class HotelSearchPage implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
+    this.editing.set(false);
     const value = this.form.getRawValue();
     const params: HotelSearchParams = {
       city: value.city,

@@ -31,7 +31,8 @@ import { AIRPORTS, airport, destinationsFrom } from '../../core/catalog';
 import { BookingHistory } from '../../core/state/booking-history';
 import { addDays, parseIsoDate, toIsoDate, today } from '../../shared/dates';
 import { errorMessage } from '../../shared/form-errors';
-import { DurationPipe, EmptyState, PageHeader, ProblemAlert } from '../../shared/ui';
+import { DurationPipe, EmptyState, PageHeader, ProblemAlert, SearchSummary } from '../../shared/ui';
+import { compactViewport } from '../../shared/viewport';
 import { BookFlightDialog } from './book-flight-dialog';
 
 @Component({
@@ -54,6 +55,7 @@ import { BookFlightDialog } from './book-flight-dialog';
     ProblemAlert,
     EmptyState,
     DurationPipe,
+    SearchSummary,
   ],
   templateUrl: './flight-search.html',
   styleUrl: './flight-search.scss',
@@ -89,6 +91,10 @@ export class FlightSearchPage implements OnInit {
     initialValue: this.form.controls.origin.value,
   });
   protected readonly destinations = computed(() => destinationsFrom(this.origin()));
+
+  /** On a phone the form folds into a summary once there are results. */
+  protected readonly compact = compactViewport();
+  protected readonly editing = signal(false);
 
   protected readonly loading = signal(false);
   protected readonly error = signal<ApiError | null>(null);
@@ -149,6 +155,7 @@ export class FlightSearchPage implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
+    this.editing.set(false);
     const value = this.form.getRawValue();
     const params: FlightSearchParams = {
       origin: value.origin,

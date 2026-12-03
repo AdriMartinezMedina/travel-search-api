@@ -5,6 +5,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -35,6 +36,7 @@ interface NavItem {
     MatSidenavModule,
     MatToolbarModule,
     MatIconModule,
+    MatMenuModule,
     MatButtonModule,
     MatTooltipModule,
     MatBadgeModule,
@@ -97,6 +99,20 @@ export class App implements OnInit {
         return 'API no disponible';
       default:
         return 'Comprobando…';
+    }
+  });
+
+  /** One-word API status for the mobile top bar. */
+  protected readonly healthShort = computed(() => {
+    switch (this.health.state()) {
+      case 'up':
+        return 'Operativo';
+      case 'waking':
+        return 'Arrancando';
+      case 'down':
+        return 'Caído';
+      default:
+        return 'Comprobando';
     }
   });
 
