@@ -44,6 +44,10 @@ En el teléfono, la consola cambia a una barra de pestañas inferior y a tarjeta
 
 ![Consola web en el móvil: inicio, resultados de vuelos y una reserva](docs/webapp-mobile.png)
 
+Y en tema oscuro:
+
+![Consola web en el móvil con el tema oscuro: inicio, resultados de vuelos y una reserva](docs/webapp-mobile-dark.png)
+
 Para arrancarla en local:
 
 ```bash
