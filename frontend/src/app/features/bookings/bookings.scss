@@ -39,7 +39,8 @@
     }
 
     &.active {
-      background: var(--mat-sys-secondary-container);
+      background: light-dark(#eef2fb, #1b2c55);
+      box-shadow: inset 0 0 0 1px light-dark(#d6e0f7, #2a3f73);
     }
   }
 
@@ -62,7 +63,25 @@
 }
 
 .type {
-  color: var(--mat-sys-primary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+
+  &[data-type='HOTEL'] {
+    background: var(--app-rust-container);
+    color: var(--app-rust);
+  }
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
 }
 
 .text {
@@ -73,6 +92,7 @@
   .ref {
     font-size: 0.82rem;
     font-weight: 600;
+    letter-spacing: 0.04em;
   }
 
   .label {
@@ -96,13 +116,22 @@
 
 .ticket {
   display: grid;
-  gap: 20px;
+  gap: 0;
+  padding: 0;
   overflow: hidden;
+  border-radius: 20px;
+
+  > app-problem-alert {
+    margin: 0 26px 20px;
+  }
 
   &.cancelled {
-    .trip,
-    .stay {
+    .ticket-body {
       opacity: 0.6;
+    }
+
+    .amount {
+      text-decoration: line-through;
     }
   }
 }
@@ -114,8 +143,7 @@
   flex-wrap: wrap;
   gap: 16px;
   align-items: center;
-  margin: -24px -24px 0;
-  padding: 20px 24px;
+  padding: 22px 26px;
   border-bottom: 2px dashed #2a3850;
   background: var(--app-ink);
   color: #fff;
@@ -151,65 +179,95 @@
   }
 }
 
+.ticket-body {
+  display: grid;
+  gap: 24px;
+  padding: 26px;
+}
+
 .trip {
-  display: flex;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: auto minmax(80px, 1fr) auto;
+  gap: 20px;
   align-items: center;
-  padding: 20px;
-  border-radius: 14px;
-  background: var(--mat-sys-surface-container);
+  padding: 22px 24px;
+  border-radius: 16px;
+  background: var(--mat-sys-surface);
 }
 
 .point {
   display: grid;
-  justify-items: center;
+  gap: 4px;
+
+  &.end {
+    justify-items: end;
+    text-align: right;
+  }
 
   .code {
-    font: 700 1.6rem var(--app-mono);
+    font: 600 1.75rem/1 var(--app-mono);
   }
 
   .time {
-    font-weight: 600;
+    font: 600 1.15rem var(--app-display);
   }
 }
 
 .track {
-  flex: 1;
   display: grid;
   justify-items: center;
-  gap: 2px;
+  gap: 6px;
   text-align: center;
 }
 
 .line {
-  position: relative;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   width: 100%;
-  height: 20px;
+  color: var(--mat-sys-outline);
 
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 50% 0 auto;
-    border-top: 2px dashed var(--mat-sys-outline-variant);
+  .dash {
+    flex: 1;
+    border-top: 1.5px dashed var(--mat-sys-outline-variant);
+  }
+
+  .from,
+  .to {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    box-sizing: border-box;
+  }
+
+  .from {
+    border: 1.5px solid currentColor;
+  }
+
+  .to {
+    background: currentColor;
   }
 
   mat-icon {
-    position: relative;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
     transform: rotate(90deg);
     color: var(--mat-sys-primary);
-    background: var(--mat-sys-surface-container);
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
   }
 }
 
 .stay {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--mat-sys-surface);
+
   h3 {
     margin: 0;
-    font: 600 1.35rem/1.2 var(--app-display);
+    font: 600 1.375rem/1.2 var(--app-display);
     letter-spacing: -0.02em;
   }
 
@@ -218,54 +276,106 @@
   }
 }
 
+.monogram {
+  display: flex;
+  align-items: flex-end;
+  flex-shrink: 0;
+  width: 84px;
+  height: 84px;
+  padding: 10px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  font: 700 2.1rem/0.8 var(--app-display);
+  letter-spacing: -0.05em;
+  color: rgb(255 255 255 / 92%);
+  background-color: #8a3410;
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgb(255 255 255 / 7%) 0 1px,
+    transparent 1px 12px
+  );
+}
+
 .facts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 20px 24px;
   margin: 0;
 
   dt {
-    font-size: 0.75rem;
-    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.69rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    color: var(--mat-sys-on-surface-variant);
   }
 
   dd {
-    margin: 2px 0 0;
+    margin: 4px 0 0;
+    font-size: 0.95rem;
     font-weight: 500;
     overflow-wrap: anywhere;
   }
-
-  .total dd {
-    font-size: 1.4rem;
-    font-weight: 700;
-  }
 }
 
-.divider {
-  border-top: 2px dashed var(--mat-sys-outline-variant);
+.raw {
+  margin: 0 26px 20px;
+  box-shadow: none !important;
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+
+.ticket-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 26px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-low);
+}
+
+.total {
+  display: grid;
+  gap: 2px;
+
+  .amount {
+    font: 700 1.9rem/1.1 var(--app-display);
+    letter-spacing: -0.03em;
+  }
 }
 
 .ticket-actions {
   display: flex;
-  gap: 8px;
-  justify-content: flex-end;
   flex-wrap: wrap;
-}
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
 
-.danger {
-  --mat-button-filled-container-color: var(--mat-sys-error);
-  --mat-button-filled-label-text-color: var(--mat-sys-on-error);
-}
-
-.raw {
-  box-shadow: none !important;
-  border: 1px solid var(--mat-sys-outline-variant);
+  .danger {
+    --mat-button-outlined-label-text-color: light-dark(#a3271b, #ffaca3);
+    --mat-button-outlined-outline-color: light-dark(#e7b4ad, #6b2a24);
+    --mat-button-outlined-state-layer-color: light-dark(#a3271b, #ffaca3);
+  }
 }
 
 @media (max-width: 959.98px) {
   .layout {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .ticket-body {
+    padding: 20px;
+  }
+
+  .trip {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .point .code {
+    font-size: 1.35rem;
   }
 }
