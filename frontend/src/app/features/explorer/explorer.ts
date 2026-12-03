@@ -26,7 +26,10 @@ import { environment } from '../../../environments/environment';
 import { TravelApi } from '../../core/api/travel-api';
 import { BookingHistory } from '../../core/state/booking-history';
 import { JsonHighlightPipe, MethodBadge, PageHeader, StatusBadge } from '../../shared/ui';
-import { EndpointDef, ENDPOINTS, Scenario, SCENARIOS } from './endpoints';
+import { forkJoin } from 'rxjs';
+
+import { addDays, toIsoDate, today } from '../../shared/dates';
+import { EndpointDef, ENDPOINTS, ExampleIds, FALLBACK_IDS, Scenario, SCENARIOS } from './endpoints';
 
 interface ExplorerResponse {
   status: number;
@@ -75,6 +78,7 @@ export class ExplorerPage implements OnInit {
   protected readonly scenarios = SCENARIOS;
 
   protected readonly selected = signal<EndpointDef>(ENDPOINTS[0]);
+  private exampleIds: ExampleIds = FALLBACK_IDS;
   protected params = new FormRecord<FormControl<string>>({});
   protected readonly body = new FormControl('', { nonNullable: true });
   /** Bumped on every form change, so computed values that read the forms are refreshed. */
@@ -114,6 +118,37 @@ export class ExplorerPage implements OnInit {
     this.body.valueChanges.subscribe(() => this.formVersion.update((v) => v + 1));
     const op = this.route.snapshot.queryParamMap.get('op');
     this.select(ENDPOINTS.find((e) => e.id === op) ?? ENDPOINTS[0], false);
+    this.loadExampleIds();
+  }
+
+  /** Finds a real flight and hotel, so the examples work against any database. */
+  private loadExampleIds(): void {
+    forkJoin({
+      flights: this.api.searchFlights(
+        { origin: 'PMI', destination: 'MAD', date: toIsoDate(addDays(today(), 7)) },
+        { log: false },
+      ),
+      hotels: this.api.searchHotels(
+        {
+          city: 'Palma',
+          checkIn: toIsoDate(addDays(today(), 14)),
+          checkOut: toIsoDate(addDays(today(), 17)),
+        },
+        { log: false },
+      ),
+    }).subscribe({
+      next: ({ flights, hotels }) => {
+        this.exampleIds = {
+          flightId: flights[0]?.id ?? FALLBACK_IDS.flightId,
+          hotelId: hotels[0]?.id ?? FALLBACK_IDS.hotelId,
+        };
+        // Refresh the examples on screen, unless the user has already edited them
+        if (this.params.pristine && this.body.pristine && !this.response() && !this.sending()) {
+          this.select(this.selected(), false);
+        }
+      },
+      error: () => undefined,
+    });
   }
 
   protected select(endpoint: EndpointDef, updateUrl = true): void {
@@ -126,12 +161,15 @@ export class ExplorerPage implements OnInit {
     const lastReference = this.history.items()[0]?.reference ?? 'TS-XXXXXX';
     const controls: Record<string, FormControl<string>> = {};
     for (const param of endpoint.params) {
-      const example = param.name === 'reference' ? lastReference : (param.example?.() ?? '');
+      const example =
+        param.name === 'reference' ? lastReference : (param.example?.(this.exampleIds) ?? '');
       controls[param.name] = new FormControl(example, { nonNullable: true });
     }
     this.params = new FormRecord(controls);
     this.params.valueChanges.subscribe(() => this.formVersion.update((v) => v + 1));
-    this.body.setValue(endpoint.body ? JSON.stringify(endpoint.body(), null, 2) : '');
+    this.body.setValue(
+      endpoint.body ? JSON.stringify(endpoint.body(this.exampleIds), null, 2) : '',
+    );
     this.formVersion.update((v) => v + 1);
 
     if (updateUrl) {
@@ -147,7 +185,7 @@ export class ExplorerPage implements OnInit {
     const endpoint = ENDPOINTS.find((e) => e.id === scenario.endpoint)!;
     this.select(endpoint);
     if (scenario.values) this.params.patchValue(scenario.values);
-    if (scenario.body) this.body.setValue(JSON.stringify(scenario.body(), null, 2));
+    if (scenario.body) this.body.setValue(JSON.stringify(scenario.body(this.exampleIds), null, 2));
   }
 
   protected reset(): void {
