@@ -40,19 +40,22 @@ type Filter = 'all' | 'errors';
 
     @if (log.count()) {
       <div class="toolbar">
-        <div class="stats">
-          <span class="stat"
-            ><strong>{{ log.count() }}</strong> peticiones</span
-          >
-          <span class="stat"
-            ><strong>{{ log.errorCount() }}</strong> con error</span
-          >
+        <dl class="stats">
+          <div class="stat">
+            <dt>{{ log.count() === 1 ? 'petición' : 'peticiones' }}</dt>
+            <dd>{{ log.count() }}</dd>
+          </div>
+          <div class="stat" [class.has-errors]="log.errorCount() > 0">
+            <dt>con error</dt>
+            <dd>{{ log.errorCount() }}</dd>
+          </div>
           @if (averageMs() !== null) {
-            <span class="stat"
-              ><strong>{{ averageMs() }} ms</strong> de media</span
-            >
+            <div class="stat">
+              <dt>de media</dt>
+              <dd>{{ averageMs() }} ms</dd>
+            </div>
           }
-        </div>
+        </dl>
         <div class="actions">
           <mat-button-toggle-group
             [value]="filter()"
@@ -102,15 +105,17 @@ type Filter = 'all' | 'errors';
           </button>
           @if (expanded() === entry.id) {
             <div class="details" role="row">
-              @if (entry.requestBody) {
-                <div>
-                  <h3>Petición</h3>
-                  <pre class="code-block" [innerHTML]="entry.requestBody | jsonHighlight"></pre>
-                </div>
-              }
-              <div>
-                <h3>Respuesta</h3>
-                <pre class="code-block" [innerHTML]="entry.responseBody | jsonHighlight"></pre>
+              <div class="console">
+                @if (entry.requestBody) {
+                  <section>
+                    <h3>Petición</h3>
+                    <pre class="code-block" [innerHTML]="entry.requestBody | jsonHighlight"></pre>
+                  </section>
+                }
+                <section>
+                  <h3>Respuesta</h3>
+                  <pre class="code-block" [innerHTML]="entry.responseBody | jsonHighlight"></pre>
+                </section>
               </div>
             </div>
           }
@@ -132,23 +137,43 @@ type Filter = 'all' | 'errors';
     .toolbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 16px;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 20px;
     }
     .stats {
       display: flex;
-      gap: 20px;
       flex-wrap: wrap;
-      color: var(--mat-sys-on-surface-variant);
+      gap: 10px;
+      margin: 0;
     }
-    .stat strong {
-      color: var(--mat-sys-on-surface);
+    .stat {
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: baseline;
+      gap: 8px;
+      padding: 10px 16px;
+      border: 1px solid var(--mat-sys-outline-variant);
+      border-radius: 12px;
+      background: var(--mat-sys-surface-container-lowest);
+
+      dd {
+        margin: 0;
+        font: 600 1.375rem/1.1 var(--app-display);
+      }
+      dt {
+        font-size: 0.82rem;
+        color: var(--mat-sys-on-surface-variant);
+      }
+      &.has-errors dd {
+        color: var(--app-rust);
+      }
     }
     .actions {
       display: flex;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 10px;
       align-items: center;
     }
     .table {
@@ -157,12 +182,13 @@ type Filter = 'all' | 'errors';
     }
     .row {
       display: grid;
-      grid-template-columns: 90px 80px minmax(0, 1fr) 150px 80px;
-      gap: 12px;
+      grid-template-columns: 96px 84px minmax(0, 1fr) 150px 84px;
+      gap: 16px;
       align-items: center;
       box-sizing: border-box;
       width: 100%;
-      padding: 10px 16px;
+      min-height: 52px;
+      padding: 8px 22px;
       border: 0;
       border-bottom: 1px solid var(--mat-sys-outline-variant);
       background: none;
@@ -174,14 +200,20 @@ type Filter = 'all' | 'errors';
     }
     button.row:hover,
     .row.open {
-      background: var(--mat-sys-surface-container);
+      background: var(--mat-sys-surface-container-low);
+    }
+    button.row:focus-visible {
+      outline: 2px solid var(--mat-sys-primary);
+      outline-offset: -2px;
     }
     .head {
+      min-height: 0;
+      padding-block: 14px;
       cursor: default;
-      font-size: 0.72rem;
+      font-size: 0.69rem;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       color: var(--mat-sys-on-surface-variant);
       background: var(--mat-sys-surface-container-low);
     }
@@ -194,28 +226,50 @@ type Filter = 'all' | 'errors';
       text-align: right;
     }
     .details {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-      padding: 16px;
+      padding: 4px 22px 20px;
       border-bottom: 1px solid var(--mat-sys-outline-variant);
       background: var(--mat-sys-surface-container-low);
     }
+    /* The bodies read like a console, in both themes */
+    .console {
+      color-scheme: dark;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      padding: 16px 18px 18px;
+      border: 1px solid light-dark(transparent, #243044);
+      border-radius: 14px;
+      background: var(--app-ink);
+
+      section {
+        min-width: 0;
+      }
+      .code-block {
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+      }
+    }
     h3 {
-      margin: 0 0 8px;
-      font: var(--mat-sys-title-small);
+      margin: 0 0 10px;
+      font: 600 0.82rem var(--mat-sys-body-medium-font);
+      color: #e6ecf5;
     }
     .none {
-      padding: 16px;
+      padding: 16px 22px;
       margin: 0;
     }
     @media (max-width: 699.98px) {
       .row {
         grid-template-columns: 70px minmax(0, 1fr) 110px;
+        padding-inline: 16px;
       }
       .row > :nth-child(1),
       .row > :nth-child(5) {
         display: none;
+      }
+      .details {
+        padding-inline: 12px;
       }
     }
   `,

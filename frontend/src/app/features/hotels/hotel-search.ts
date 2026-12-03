@@ -28,6 +28,7 @@ import { Booking, HotelOffer, HotelSearchParams, HotelSort } from '../../core/ap
 import { TravelApi } from '../../core/api/travel-api';
 import { HOTEL_CITIES } from '../../core/catalog';
 import { BookingHistory } from '../../core/state/booking-history';
+import { hotelInitials } from '../../shared/initials';
 import { addDays, parseIsoDate, toIsoDate, today } from '../../shared/dates';
 import { errorMessage } from '../../shared/form-errors';
 import { EmptyState, PageHeader, ProblemAlert } from '../../shared/ui';
@@ -188,14 +189,7 @@ export class HotelSearchPage implements OnInit {
       });
   }
 
-  /** "Casa Llevant Boutique" → "CL": the cover of a hotel without photos. */
-  protected initials(name: string): string {
-    const words = name.split(/\s+/).filter((w) => !/^(hotel|hostal|i|de|del|la|el)$/i.test(w));
-    return (words.length ? words : name.split(/\s+/))
-      .slice(0, 2)
-      .map((w) => w.charAt(0).toUpperCase())
-      .join('');
-  }
+  protected readonly initials = hotelInitials;
 
   protected cityLabel(value: string): string {
     return HOTEL_CITIES.find((c) => c.value === value)?.label ?? value;
