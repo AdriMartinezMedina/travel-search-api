@@ -360,14 +360,109 @@
 }
 
 @media (max-width: 959.98px) {
+  /* One column: look-up, ticket, then the bookings of this browser */
   .layout {
     grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .side {
+    display: contents;
+  }
+
+  .lookup {
+    order: 1;
+  }
+
+  .detail {
+    order: 2;
+  }
+
+  .recent {
+    order: 3;
   }
 }
 
 @media (max-width: 599.98px) {
+  .lookup {
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+
+    button {
+      height: 56px;
+    }
+  }
+
+  .ticket-head {
+    gap: 12px;
+    padding: 16px 16px 18px;
+
+    /* Status goes on its own line under the reference */
+    .ref-block {
+      flex: 1 1 calc(100% - 72px);
+      min-width: 0;
+    }
+  }
+
+  .ref-line .ref {
+    font-size: 1.35rem;
+    white-space: nowrap;
+  }
+
+  .trip .small {
+    font-size: 0.75rem;
+  }
+
   .ticket-body {
-    padding: 20px;
+    padding: 16px;
+    gap: 18px;
+  }
+
+  .facts {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 14px;
+  }
+
+  .raw {
+    margin: 0 16px 16px;
+
+    mat-panel-description {
+      display: none;
+    }
+  }
+
+  .ticket-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+
+    .amount {
+      font-size: 1.6rem;
+    }
+  }
+
+  .ticket-actions {
+    display: grid;
+    grid-template-columns: auto 1fr;
+
+    .danger {
+      min-height: 48px;
+    }
+
+    .small {
+      grid-column: 1 / -1;
+    }
   }
 
   .trip {

@@ -40,6 +40,10 @@ peticiones a mano: buscar y reservar vuelos y hoteles, consultar y cancelar rese
 | **Explorador del API** | **Actividad** |
 | ![Explorador del API con un escenario de error 400](docs/webapp-explorer.png) | ![Registro de actividad con las llamadas al API](docs/webapp-activity.png) |
 
+En el teléfono, la consola cambia a una barra de pestañas inferior y a tarjetas pensadas para el pulgar:
+
+![Consola web en el móvil: inicio, resultados de vuelos y una reserva](docs/webapp-mobile.png)
+
 Para arrancarla en local:
 
 ```bash

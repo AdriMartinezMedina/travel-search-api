@@ -4,88 +4,105 @@
   [endpoints]="['GET /api/hotels/search', 'GET /api/hotels/{id}', 'POST /api/bookings/hotels']"
 />
 
-<form
-  class="panel search-form"
-  [formGroup]="form"
-  (ngSubmit)="search()"
-  aria-label="Buscar hoteles"
->
-  <mat-form-field>
-    <mat-label>Ciudad</mat-label>
-    <mat-select formControlName="city">
-      @for (c of cities; track c.value) {
-        <mat-option [value]="c.value">{{ c.label }}</mat-option>
+@if (compact() && lastQuery() && !editing()) {
+  @let q = lastQuery()!;
+  <app-search-summary
+    icon="hotel"
+    [heading]="cityLabel(q.city)"
+    [detail]="
+      (q.checkIn | date: 'd MMM') +
+      ' – ' +
+      (q.checkOut | date: 'd MMM') +
+      ' · ' +
+      q.guests +
+      (q.guests === 1 ? ' huésped' : ' huéspedes')
+    "
+    (edit)="editing.set(true)"
+  />
+} @else {
+  <form
+    class="panel search-form"
+    [formGroup]="form"
+    (ngSubmit)="search()"
+    aria-label="Buscar hoteles"
+  >
+    <mat-form-field>
+      <mat-label>Ciudad</mat-label>
+      <mat-select formControlName="city">
+        @for (c of cities; track c.value) {
+          <mat-option [value]="c.value">{{ c.label }}</mat-option>
+        }
+      </mat-select>
+      <mat-icon matPrefix>location_city</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field class="dates">
+      <mat-label>Entrada – salida</mat-label>
+      <mat-date-range-input [rangePicker]="rangePicker" [min]="minDate" [max]="maxDate">
+        <input matStartDate formControlName="checkIn" placeholder="Entrada" />
+        <input matEndDate formControlName="checkOut" placeholder="Salida" />
+      </mat-date-range-input>
+      <mat-datepicker-toggle matIconSuffix [for]="rangePicker" />
+      <mat-date-range-picker #rangePicker />
+      @if (form.controls.checkIn.invalid) {
+        <mat-error>Entrada: {{ errorMessage(form.controls.checkIn) }}</mat-error>
+      } @else if (form.controls.checkOut.invalid) {
+        <mat-error>Salida: {{ errorMessage(form.controls.checkOut) }}</mat-error>
       }
-    </mat-select>
-    <mat-icon matPrefix>location_city</mat-icon>
-  </mat-form-field>
+    </mat-form-field>
 
-  <mat-form-field class="dates">
-    <mat-label>Entrada – salida</mat-label>
-    <mat-date-range-input [rangePicker]="rangePicker" [min]="minDate" [max]="maxDate">
-      <input matStartDate formControlName="checkIn" placeholder="Entrada" />
-      <input matEndDate formControlName="checkOut" placeholder="Salida" />
-    </mat-date-range-input>
-    <mat-datepicker-toggle matIconSuffix [for]="rangePicker" />
-    <mat-date-range-picker #rangePicker />
-    @if (form.controls.checkIn.invalid) {
-      <mat-error>Entrada: {{ errorMessage(form.controls.checkIn) }}</mat-error>
-    } @else if (form.controls.checkOut.invalid) {
-      <mat-error>Salida: {{ errorMessage(form.controls.checkOut) }}</mat-error>
-    }
-  </mat-form-field>
-
-  <mat-form-field>
-    <mat-label>Huéspedes</mat-label>
-    <input matInput type="number" min="1" max="20" formControlName="guests" />
-    <mat-icon matPrefix>group</mat-icon>
-    @if (form.controls.guests.invalid) {
-      <mat-error>{{ errorMessage(form.controls.guests) }}</mat-error>
-    }
-  </mat-form-field>
-
-  <mat-form-field>
-    <mat-label>Habitaciones</mat-label>
-    <input matInput type="number" min="1" max="5" formControlName="rooms" />
-    <mat-icon matPrefix>bed</mat-icon>
-    @if (form.controls.rooms.invalid) {
-      <mat-error>{{ errorMessage(form.controls.rooms) }}</mat-error>
-    }
-  </mat-form-field>
-
-  <mat-form-field>
-    <mat-label>Estrellas mínimas</mat-label>
-    <mat-select formControlName="minStars">
-      <mat-option [value]="null">Cualquiera</mat-option>
-      @for (s of starOptions; track s) {
-        <mat-option [value]="s">{{ s }}★ o más</mat-option>
+    <mat-form-field>
+      <mat-label>Huéspedes</mat-label>
+      <input matInput type="number" min="1" max="20" formControlName="guests" />
+      <mat-icon matPrefix>group</mat-icon>
+      @if (form.controls.guests.invalid) {
+        <mat-error>{{ errorMessage(form.controls.guests) }}</mat-error>
       }
-    </mat-select>
-  </mat-form-field>
+    </mat-form-field>
 
-  <mat-form-field>
-    <mat-label>Precio máximo</mat-label>
-    <input
-      matInput
-      type="number"
-      min="1"
-      formControlName="maxPricePerNight"
-      placeholder="Sin límite"
-    />
-    <span matTextSuffix>€</span>
-    <mat-hint>Por habitación y noche</mat-hint>
-    @if (form.controls.maxPricePerNight.invalid) {
-      <mat-error>{{ errorMessage(form.controls.maxPricePerNight) }}</mat-error>
-    }
-  </mat-form-field>
+    <mat-form-field>
+      <mat-label>Habitaciones</mat-label>
+      <input matInput type="number" min="1" max="5" formControlName="rooms" />
+      <mat-icon matPrefix>bed</mat-icon>
+      @if (form.controls.rooms.invalid) {
+        <mat-error>{{ errorMessage(form.controls.rooms) }}</mat-error>
+      }
+    </mat-form-field>
 
-  <div class="actions">
-    <button mat-flat-button type="submit" [disabled]="loading()">
-      <mat-icon>search</mat-icon>
-      Buscar hoteles
-    </button>
-  </div>
-</form>
+    <mat-form-field>
+      <mat-label>Estrellas mínimas</mat-label>
+      <mat-select formControlName="minStars">
+        <mat-option [value]="null">Cualquiera</mat-option>
+        @for (s of starOptions; track s) {
+          <mat-option [value]="s">{{ s }}★ o más</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Precio máximo</mat-label>
+      <input
+        matInput
+        type="number"
+        min="1"
+        formControlName="maxPricePerNight"
+        placeholder="Sin límite"
+      />
+      <span matTextSuffix>€</span>
+      <mat-hint>Por habitación y noche</mat-hint>
+      @if (form.controls.maxPricePerNight.invalid) {
+        <mat-error>{{ errorMessage(form.controls.maxPricePerNight) }}</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="actions">
+      <button mat-flat-button type="submit" [disabled]="loading()">
+        <mat-icon>search</mat-icon>
+        Buscar hoteles
+      </button>
+    </div>
+  </form>
+}
 
 @if (loading()) {
   <mat-progress-bar mode="indeterminate" class="progress" aria-label="Buscando hoteles" />

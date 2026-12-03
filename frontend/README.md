@@ -28,12 +28,17 @@ Además:
 - **Búsquedas enlazables**: los filtros van en la URL (`/flights?origin=PMI&destination=MAD&date=…`).
 - **Arranque en frío de la demo**: si el API tarda en despertar, la app lo indica y reintenta sola.
 - **Tema claro y oscuro**, diseño *responsive* y accesible (navegación por teclado, `aria-*`, enlace para saltar al contenido).
+- **Versión móvil**: en el teléfono, barra de pestañas inferior, búsquedas que se pliegan en un resumen, selector de endpoints en una hoja inferior y la actividad en tarjetas.
 
 | Vuelos | Hoteles |
 | --- | --- |
 | ![Búsqueda de vuelos en la consola web](../docs/webapp-flights.png) | ![Búsqueda de hoteles en la consola web](../docs/webapp-hotels.png) |
 | **Explorador del API** | **Actividad** |
 | ![Explorador del API con un escenario de error 400](../docs/webapp-explorer.png) | ![Registro de actividad con las llamadas al API](../docs/webapp-activity.png) |
+
+En el teléfono, la consola cambia a una barra de pestañas inferior y a tarjetas pensadas para el pulgar:
+
+![Consola web en el móvil: inicio, resultados de vuelos y una reserva](../docs/webapp-mobile.png)
 
 ## Arquitectura
 

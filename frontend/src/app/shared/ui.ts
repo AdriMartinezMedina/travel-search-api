@@ -168,6 +168,23 @@ const STATUS_TEXT: Record<number, string> = {
       padding: 0;
       list-style: none;
     }
+    @media (max-width: 599.98px) {
+      .page-header {
+        margin-bottom: 20px;
+      }
+      h1 {
+        font-size: 1.9rem;
+      }
+      .subtitle {
+        margin-top: 6px;
+        font-size: 0.92rem;
+        line-height: 1.45;
+      }
+      /* On a phone the endpoints stay in the Explorer and the Activity log */
+      .endpoints {
+        display: none;
+      }
+    }
     li {
       display: flex;
       align-items: center;
@@ -192,6 +209,85 @@ export class PageHeader {
       return { method, path };
     }),
   );
+}
+
+/** Mobile: the search already made, in one line, with a button to change it. */
+@Component({
+  selector: 'app-search-summary',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MatIconModule],
+  template: `
+    <section class="summary" aria-label="Búsqueda actual">
+      <span class="icon" aria-hidden="true"
+        ><mat-icon>{{ icon() }}</mat-icon></span
+      >
+      <span class="text">
+        <strong>{{ heading() }}</strong>
+        <span>{{ detail() }}</span>
+      </span>
+      <button type="button" (click)="edit.emit()">
+        <mat-icon aria-hidden="true">edit</mat-icon>Editar
+      </button>
+    </section>
+  `,
+  styles: `
+    .summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 12px 12px 14px;
+      border: 1px solid var(--mat-sys-outline-variant);
+      border-radius: var(--app-radius);
+      background: var(--mat-sys-surface-container-lowest);
+    }
+    .icon {
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: light-dark(#e8eefc, #2a3850);
+      color: light-dark(#163c96, #d6e2ff);
+    }
+    .text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.82rem;
+      color: var(--mat-sys-on-surface-variant);
+    }
+    strong {
+      font: 600 0.95rem var(--app-mono);
+      color: var(--mat-sys-on-surface);
+    }
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--mat-sys-outline);
+      border-radius: 11px;
+      background: transparent;
+      color: var(--mat-sys-on-surface);
+      font: 600 0.875rem var(--mat-sys-body-medium-font);
+      cursor: pointer;
+      mat-icon {
+        width: 16px;
+        height: 16px;
+        font-size: 16px;
+      }
+    }
+  `,
+})
+export class SearchSummary {
+  readonly icon = input.required<string>();
+  readonly heading = input.required<string>();
+  readonly detail = input<string>('');
+  readonly edit = output<void>();
 }
 
 /** An API error as the user sees it: heading, detail and the message of each invalid field. */

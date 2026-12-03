@@ -259,17 +259,96 @@ type Filter = 'all' | 'errors';
       padding: 16px 22px;
       margin: 0;
     }
-    @media (max-width: 699.98px) {
-      .row {
-        grid-template-columns: 70px minmax(0, 1fr) 110px;
-        padding-inline: 16px;
+    /* Phone: three stat cards and one card per request */
+    @media (max-width: 599.98px) {
+      .toolbar {
+        gap: 12px;
+        margin-bottom: 16px;
       }
-      .row > :nth-child(1),
-      .row > :nth-child(5) {
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        width: 100%;
+      }
+      .stat {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        padding: 12px 14px;
+        border-radius: 14px;
+      }
+      .actions {
+        width: 100%;
+        mat-button-toggle-group {
+          flex: 1;
+        }
+        mat-button-toggle {
+          flex: 1;
+        }
+      }
+      .table {
+        display: grid;
+        gap: 10px;
+        border: 0;
+        background: none;
+        overflow: visible;
+      }
+      .head {
         display: none;
       }
+      .row {
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        grid-template-areas:
+          'method status time ms'
+          'url url url url';
+        gap: 8px;
+        padding: 12px 14px;
+        border: 1px solid var(--mat-sys-outline-variant);
+        border-radius: var(--app-radius);
+        background: var(--mat-sys-surface-container-lowest);
+      }
+      .row > :nth-child(1) {
+        grid-area: time;
+        justify-self: end;
+        font-size: 0.75rem;
+      }
+      .row > :nth-child(2) {
+        grid-area: method;
+      }
+      .row > :nth-child(3) {
+        grid-area: url;
+      }
+      .row > :nth-child(4) {
+        grid-area: status;
+      }
+      .row > :nth-child(5) {
+        grid-area: ms;
+        font-size: 0.75rem;
+        color: var(--mat-sys-on-surface-variant);
+      }
+      .url {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        font-size: 0.8rem;
+        line-height: 1.5;
+      }
+      .row.open {
+        border-bottom: 0;
+        border-radius: var(--app-radius) var(--app-radius) 0 0;
+      }
       .details {
-        padding-inline: 12px;
+        margin-top: -10px;
+        padding: 0 14px 14px;
+        border: 1px solid var(--mat-sys-outline-variant);
+        border-top: 0;
+        border-radius: 0 0 var(--app-radius) var(--app-radius);
+      }
+      .console {
+        padding: 14px;
+        border-radius: 12px;
+      }
+      .none {
+        padding: 16px 4px;
       }
     }
   `,

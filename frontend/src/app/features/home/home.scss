@@ -382,8 +382,84 @@ h1 {
 }
 
 @media (max-width: 599.98px) {
+  .hero {
+    gap: 24px;
+  }
+
+  h1 {
+    margin: 12px 0 14px;
+    font-size: 2rem;
+    line-height: 1.08;
+  }
+
+  .hero-text p {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
   .quick-search {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+    padding: 16px;
+
+    button {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Actions become a compact list: icon, text and a chevron */
+  .actions {
+    gap: 10px;
+  }
+
+  .action {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'icon title go'
+      'icon text go';
+    column-gap: 14px;
+    row-gap: 2px;
+    align-items: center;
+    padding: 14px;
+
+    &:hover {
+      transform: none;
+    }
+
+    h3 {
+      grid-area: title;
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    p {
+      grid-area: text;
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+  }
+
+  .action-icon {
+    grid-area: icon;
+    align-self: center;
+  }
+
+  .go {
+    grid-area: go;
+    font-size: 0;
+    color: var(--mat-sys-on-surface-variant);
+
+    mat-icon {
+      width: 20px;
+      height: 20px;
+      font-size: 20px;
+    }
   }
 
   .stub {
