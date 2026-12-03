@@ -102,8 +102,8 @@ curl -X DELETE http://localhost:8080/api/bookings/TS-XXXXXX
 ./mvnw verify
 ```
 
-23 tests: de integración (aplicación completa con MockMvc y base de datos en memoria, cada test con sus propios datos y
-*rollback* al terminar) y unitarios para la regla de disponibilidad y la conversión de `DATABASE_URL`. Se ejecutan en GitHub Actions en cada *push*,
+26 tests: de integración (aplicación completa con MockMvc y base de datos en memoria, cada test con sus propios datos y
+*rollback* al terminar) y unitarios para la regla de disponibilidad y la conversión de `DATABASE_URL`, además del reinicio diario de la demo. Se ejecutan en GitHub Actions en cada *push*,
 junto con la construcción de la imagen Docker.
 
 ## Stack

@@ -42,5 +42,5 @@ HTTP ──► Controller ──► (Bean Validation sobre el record) ──► 
 
 ## Tests
 
-`./mvnw verify` ejecuta 23 tests: integración con la aplicación completa (MockMvc + H2 con el esquema de Flyway, cada
-test con sus datos y *rollback*), unitarios de la regla de disponibilidad y de la conversión de `DATABASE_URL`.
+`./mvnw verify` ejecuta 26 tests: integración con la aplicación completa (MockMvc + H2 con el esquema de Flyway, cada
+test con sus datos y *rollback*), unitarios de la regla de disponibilidad y de la conversión de `DATABASE_URL`, y del reinicio de la demo.

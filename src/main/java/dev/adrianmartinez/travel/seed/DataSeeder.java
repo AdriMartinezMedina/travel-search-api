@@ -21,6 +21,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import dev.adrianmartinez.travel.booking.BookingRepository;
 import dev.adrianmartinez.travel.flight.Flight;
 import dev.adrianmartinez.travel.flight.FlightRepository;
 import dev.adrianmartinez.travel.hotel.Hotel;
@@ -56,14 +57,17 @@ class DataSeeder implements ApplicationRunner {
 
 	private final HotelRepository hotels;
 
+	private final BookingRepository bookings;
+
 	private final JdbcTemplate jdbc;
 
 	private final int days;
 
-	DataSeeder(FlightRepository flights, HotelRepository hotels, JdbcTemplate jdbc,
+	DataSeeder(FlightRepository flights, HotelRepository hotels, BookingRepository bookings, JdbcTemplate jdbc,
 			@Value("${app.seed.days:60}") int days) {
 		this.flights = flights;
 		this.hotels = hotels;
+		this.bookings = bookings;
 		this.jdbc = jdbc;
 		this.days = days;
 	}
@@ -77,6 +81,26 @@ class DataSeeder implements ApplicationRunner {
 	@Transactional
 	public void run(ApplicationArguments args) {
 		lockIfShared();
+		fill();
+	}
+
+	/**
+	 * Daily reset of the public demo ({@link DemoResetController}): removes every booking, flight and hotel and
+	 * creates the demo data again, in one transaction, so visitors' changes do not pile up.
+	 *
+	 * @return number of flights created
+	 */
+	@Transactional
+	public int reset() {
+		lockIfShared();
+		// Bookings first: they point to flights and hotels
+		bookings.deleteAllInBatch();
+		flights.deleteAllInBatch();
+		hotels.deleteAllInBatch();
+		return fill();
+	}
+
+	private int fill() {
 		if (hotels.count() == 0) {
 			hotels.saveAll(createHotels());
 		}
@@ -92,6 +116,7 @@ class DataSeeder implements ApplicationRunner {
 		flights.saveAll(created);
 		log.info("Demo data ready: {} new flights for the next {} days, {} hotels", created.size(), days,
 				hotels.count());
+		return created.size();
 	}
 
 	/**

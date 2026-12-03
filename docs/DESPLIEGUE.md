@@ -16,6 +16,10 @@ El proyecto usa el mismo [`Dockerfile`](../Dockerfile) que en local:
   rellena solo los días que falten de la ventana de 60 días, con un cerrojo (`pg_advisory_xact_lock`) para que dos
   instancias no los creen a la vez. Así siempre hay vuelos para los próximos 60 días sin duplicar nada.
 - Sin `DATABASE_URL` (local, tests) todo sigue igual: H2 en memoria con el mismo esquema de Flyway.
+- **Reinicio diario** (04:00 UTC, `.github/workflows/demo-reset.yml`): `POST /api/demo/reset` con la cabecera
+  `x-demo-reset-token` borra reservas, vuelos y hoteles y vuelve a crear los datos de ejemplo en una sola transacción.
+  Solo existe si el proyecto de Vercel tiene `DEMO_RESET_TOKEN` (si no, 404) y no aparece en Swagger; el mismo valor va
+  en el secreto `DEMO_RESET_TOKEN` del repositorio. También se lanza a mano desde la pestaña Actions.
 - La imagen define `SERVER_FORWARD_HEADERS_STRATEGY=framework` para respetar `X-Forwarded-Proto` y `X-Forwarded-Host`
   del proxy: así la URL del servidor en Swagger es `https://` y el botón "Try it out" funciona desde la página segura.
 - El primer acceso tras un rato sin uso tarda unos segundos (arranque de la JVM y carga de datos).
