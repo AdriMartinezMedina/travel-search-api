@@ -1,0 +1,200 @@
+<app-page-header
+  heading="Vuelos"
+  subtitle="Busca vuelos directos para un día. Solo aparecen los que tienen plazas para todos los pasajeros."
+  [endpoints]="['GET /api/flights/search', 'GET /api/flights/{id}', 'POST /api/bookings/flights']"
+/>
+
+<form
+  class="panel search-form flight-form"
+  [formGroup]="form"
+  (ngSubmit)="search()"
+  aria-label="Buscar vuelos"
+>
+  <div class="route">
+    <mat-form-field>
+      <mat-label>Origen</mat-label>
+      <mat-select formControlName="origin">
+        <mat-select-trigger>{{ cityOf(form.controls.origin.value) }}</mat-select-trigger>
+        @for (a of airports; track a.code) {
+          <mat-option [value]="a.code"
+            >{{ a.city }} <span class="mono muted">({{ a.code }})</span></mat-option
+          >
+        }
+      </mat-select>
+      <mat-icon matPrefix>flight_takeoff</mat-icon>
+    </mat-form-field>
+
+    <button
+      mat-icon-button
+      type="button"
+      class="swap"
+      (click)="swap()"
+      matTooltip="Intercambiar origen y destino"
+      aria-label="Intercambiar origen y destino"
+    >
+      <mat-icon>swap_horiz</mat-icon>
+    </button>
+
+    <mat-form-field>
+      <mat-label>Destino</mat-label>
+      <mat-select formControlName="destination">
+        <mat-select-trigger>{{ cityOf(form.controls.destination.value) }}</mat-select-trigger>
+        @for (a of destinations(); track a.code) {
+          <mat-option [value]="a.code"
+            >{{ a.city }} <span class="mono muted">({{ a.code }})</span></mat-option
+          >
+        }
+      </mat-select>
+      <mat-icon matPrefix>flight_land</mat-icon>
+    </mat-form-field>
+  </div>
+
+  <mat-form-field>
+    <mat-label>Fecha de salida</mat-label>
+    <input
+      matInput
+      [matDatepicker]="picker"
+      formControlName="date"
+      [min]="minDate"
+      [max]="maxDate"
+    />
+    <mat-datepicker-toggle matIconSuffix [for]="picker" />
+    <mat-datepicker #picker />
+    @if (form.controls.date.invalid) {
+      <mat-error>{{ errorMessage(form.controls.date) }}</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Pasajeros</mat-label>
+    <input matInput type="number" min="1" max="9" formControlName="passengers" />
+    <mat-icon matPrefix>group</mat-icon>
+    @if (form.controls.passengers.invalid) {
+      <mat-error>{{ errorMessage(form.controls.passengers) }}</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Precio máximo</mat-label>
+    <input matInput type="number" min="1" formControlName="maxPrice" placeholder="Sin límite" />
+    <span matTextSuffix>€</span>
+    <mat-hint>Por pasajero</mat-hint>
+    @if (form.controls.maxPrice.invalid) {
+      <mat-error>{{ errorMessage(form.controls.maxPrice) }}</mat-error>
+    }
+  </mat-form-field>
+
+  <div class="actions">
+    <button mat-flat-button type="submit" [disabled]="loading()">
+      <mat-icon>search</mat-icon>
+      Buscar vuelos
+    </button>
+  </div>
+</form>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" class="progress" aria-label="Buscando vuelos" />
+}
+
+@if (error(); as err) {
+  <div class="feedback">
+    <app-problem-alert
+      [error]="err"
+      [retryable]="err.status === 0 || err.status >= 500"
+      (retry)="search()"
+    />
+  </div>
+}
+
+@if (results(); as offers) {
+  <div class="results-bar">
+    <div>
+      <h2>{{ cityOf(lastQuery()!.origin) }} → {{ cityOf(lastQuery()!.destination) }}</h2>
+      <span class="meta">
+        {{ lastQuery()!.date | date: 'EEEE d MMMM y' }} · {{ lastQuery()!.passengers }}
+        {{ lastQuery()!.passengers === 1 ? 'pasajero' : 'pasajeros' }} · {{ offers.length }}
+        {{ offers.length === 1 ? 'vuelo' : 'vuelos' }}
+        @if (lowestPrice() !== undefined) {
+          · desde {{ lowestPrice() | currency }}
+        }
+      </span>
+    </div>
+    <mat-button-toggle-group
+      [formControl]="form.controls.sort"
+      aria-label="Ordenar por"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="PRICE">Precio</mat-button-toggle>
+      <mat-button-toggle value="DURATION">Duración</mat-button-toggle>
+      <mat-button-toggle value="DEPARTURE">Hora</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+
+  @if (offers.length) {
+    <ul class="result-list" [class.stale]="loading()">
+      @for (offer of offers; track offer.id) {
+        <li class="panel flight">
+          <div class="airline">
+            <span class="airline-logo" aria-hidden="true">{{ offer.airline.charAt(0) }}</span>
+            <div>
+              <strong>{{ offer.airline }}</strong>
+              <span class="mono muted">{{ offer.flightNumber }}</span>
+            </div>
+          </div>
+
+          <div class="timeline">
+            <div class="point">
+              <span class="time">{{ offer.departureTime | date: 'HH:mm' }}</span>
+              <span class="code">{{ offer.origin }}</span>
+            </div>
+            <div class="track">
+              <span class="muted">{{ offer.durationMinutes | duration }}</span>
+              <span class="line" aria-hidden="true"><mat-icon>flight</mat-icon></span>
+              <span class="muted">Directo</span>
+            </div>
+            <div class="point">
+              <span class="time">{{ offer.arrivalTime | date: 'HH:mm' }}</span>
+              <span class="code">{{ offer.destination }}</span>
+            </div>
+          </div>
+
+          <div class="tags">
+            @if (offer.id === cheapestId()) {
+              <span class="chip success"><mat-icon>savings</mat-icon>Más barato</span>
+            }
+            @if (offer.id === fastestId()) {
+              <span class="chip"><mat-icon>bolt</mat-icon>Más rápido</span>
+            }
+            <span class="chip" [class.warning]="offer.seatsLeft < 10">
+              <mat-icon>airline_seat_recline_normal</mat-icon>
+              {{ offer.seatsLeft }} {{ offer.seatsLeft === 1 ? 'plaza' : 'plazas' }}
+            </span>
+          </div>
+
+          <div class="price">
+            <span class="amount">{{ offer.pricePerPassenger | currency }}</span>
+            <span class="muted small">por pasajero</span>
+            @if (offer.passengers > 1) {
+              <span class="small">Total {{ offer.totalPrice | currency }}</span>
+            }
+            <button mat-flat-button (click)="book(offer)">Reservar</button>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <app-empty-state
+      icon="flight_takeoff"
+      heading="No hay vuelos con esos criterios"
+      message="Prueba otra fecha, menos pasajeros o quita el precio máximo. Si la fecha es hoy, los vuelos que ya han salido no se ofrecen."
+    />
+  }
+} @else if (!loading() && !error()) {
+  <div class="feedback">
+    <app-empty-state
+      icon="travel_explore"
+      heading="Elige una ruta y una fecha"
+      message="Hay vuelos para los próximos 60 días entre Palma, Madrid, Barcelona, Valencia, Málaga, Londres y París."
+    />
+  </div>
+}

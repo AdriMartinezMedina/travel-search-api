@@ -1,0 +1,232 @@
+<app-page-header
+  heading="Reservas"
+  subtitle="Consulta una reserva por su localizador y cancélala. Las reservas que hagas o consultes desde este navegador quedan a mano en la lista."
+  [endpoints]="['GET /api/bookings/{reference}', 'DELETE /api/bookings/{reference}']"
+/>
+
+<div class="layout">
+  <aside class="side">
+    <form
+      class="panel lookup"
+      [formGroup]="lookupForm"
+      (ngSubmit)="search()"
+      aria-label="Buscar reserva por localizador"
+    >
+      <mat-form-field>
+        <mat-label>Localizador</mat-label>
+        <input
+          matInput
+          formControlName="reference"
+          placeholder="TS-7K3QXM"
+          class="mono"
+          autocomplete="off"
+        />
+        <mat-icon matPrefix>confirmation_number</mat-icon>
+        @if (lookup.invalid && lookup.touched) {
+          <mat-error>Introduce un localizador como TS-7K3QXM</mat-error>
+        }
+      </mat-form-field>
+      <button mat-flat-button type="submit">Consultar</button>
+    </form>
+
+    <section class="panel recent" aria-labelledby="recent-title">
+      <div class="recent-head">
+        <h2 id="recent-title">En este navegador</h2>
+        @if (history.items().length) {
+          <button mat-button (click)="history.clear()">Vaciar</button>
+        }
+      </div>
+      @if (history.items().length) {
+        <ul>
+          @for (item of history.items(); track item.reference) {
+            <li>
+              <a
+                [routerLink]="['/bookings', item.reference]"
+                [class.active]="item.reference === reference()?.toUpperCase()"
+              >
+                <mat-icon class="type">{{ item.type === 'FLIGHT' ? 'flight' : 'hotel' }}</mat-icon>
+                <span class="text">
+                  <span class="ref mono">{{ item.reference }}</span>
+                  <span class="label">{{ item.label }}</span>
+                </span>
+                <span
+                  class="chip"
+                  [class.success]="item.status === 'CONFIRMED'"
+                  [class.danger]="item.status === 'CANCELLED'"
+                >
+                  {{ item.status === 'CONFIRMED' ? 'Confirmada' : 'Cancelada' }}
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted small">
+          Aún no hay reservas. Haz una desde <a routerLink="/flights">Vuelos</a> u
+          <a routerLink="/hotels">Hoteles</a>.
+        </p>
+      }
+    </section>
+  </aside>
+
+  <section class="detail" aria-live="polite">
+    @if (booking.isLoading()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Cargando reserva" />
+    }
+
+    @if (loadError(); as err) {
+      <app-problem-alert
+        [error]="err"
+        [retryable]="err.status === 0 || err.status >= 500"
+        (retry)="booking.reload()"
+      />
+    } @else if (booking.value(); as b) {
+      <article class="panel ticket" [class.cancelled]="b.status === 'CANCELLED'">
+        <header class="ticket-head">
+          <div class="type-icon" aria-hidden="true">
+            <mat-icon>{{ b.type === 'FLIGHT' ? 'flight' : 'hotel' }}</mat-icon>
+          </div>
+          <div class="ref-block">
+            <span class="muted small">{{
+              b.type === 'FLIGHT' ? 'Reserva de vuelo' : 'Reserva de hotel'
+            }}</span>
+            <div class="ref-line">
+              <span class="ref mono">{{ b.reference }}</span>
+              <button
+                mat-icon-button
+                (click)="copy(b.reference)"
+                matTooltip="Copiar localizador"
+                aria-label="Copiar localizador"
+              >
+                <mat-icon>content_copy</mat-icon>
+              </button>
+            </div>
+          </div>
+          <span
+            class="chip status"
+            [class.success]="b.status === 'CONFIRMED'"
+            [class.danger]="b.status === 'CANCELLED'"
+          >
+            <mat-icon>{{ b.status === 'CONFIRMED' ? 'check_circle' : 'cancel' }}</mat-icon>
+            {{ b.status === 'CONFIRMED' ? 'Confirmada' : 'Cancelada' }}
+          </span>
+        </header>
+
+        @if (b.flight; as f) {
+          <div class="trip">
+            <div class="point">
+              <span class="code">{{ f.origin }}</span>
+              <span class="time">{{ f.departureTime | date: 'HH:mm' }}</span>
+              <span class="muted small">{{ f.departureTime | date: 'EEE d MMM y' }}</span>
+            </div>
+            <div class="track">
+              <span class="muted small">{{ flightDuration() | duration }}</span>
+              <span class="line" aria-hidden="true"><mat-icon>flight</mat-icon></span>
+              <span class="muted small">{{ f.airline }} · {{ f.flightNumber }}</span>
+            </div>
+            <div class="point">
+              <span class="code">{{ f.destination }}</span>
+              <span class="time">{{ f.arrivalTime | date: 'HH:mm' }}</span>
+              <span class="muted small">{{ f.arrivalTime | date: 'EEE d MMM y' }}</span>
+            </div>
+          </div>
+          <dl class="facts">
+            <div>
+              <dt>Plazas</dt>
+              <dd>{{ f.seats }}</dd>
+            </div>
+            <div>
+              <dt>Vuelo</dt>
+              <dd>#{{ f.id }}</dd>
+            </div>
+          </dl>
+        }
+
+        @if (b.hotel; as h) {
+          <div class="stay">
+            <h3>{{ h.name }}</h3>
+            <p class="muted"><mat-icon inline>location_on</mat-icon> {{ h.city }}</p>
+          </div>
+          <dl class="facts">
+            <div>
+              <dt>Entrada</dt>
+              <dd>{{ h.checkIn | date: 'EEE d MMM y' }}</dd>
+            </div>
+            <div>
+              <dt>Salida</dt>
+              <dd>{{ h.checkOut | date: 'EEE d MMM y' }}</dd>
+            </div>
+            <div>
+              <dt>Noches</dt>
+              <dd>{{ h.nights }}</dd>
+            </div>
+            <div>
+              <dt>Habitaciones</dt>
+              <dd>{{ h.rooms }}</dd>
+            </div>
+          </dl>
+        }
+
+        <div class="divider" aria-hidden="true"></div>
+
+        <dl class="facts">
+          <div>
+            <dt>Titular</dt>
+            <dd>{{ b.holderName }}</dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd>{{ b.email }}</dd>
+          </div>
+          <div>
+            <dt>Creada</dt>
+            <dd>{{ b.createdAt | date: 'd MMM y, HH:mm' }}</dd>
+          </div>
+          @if (b.cancelledAt) {
+            <div>
+              <dt>Cancelada</dt>
+              <dd>{{ b.cancelledAt | date: 'd MMM y, HH:mm' }}</dd>
+            </div>
+          }
+          <div class="total">
+            <dt>Total</dt>
+            <dd>{{ b.totalPrice | currency }}</dd>
+          </div>
+        </dl>
+
+        @if (cancelError(); as err) {
+          <app-problem-alert [error]="err" />
+        }
+
+        <footer class="ticket-actions">
+          <button mat-stroked-button (click)="booking.reload()">
+            <mat-icon>refresh</mat-icon>
+            Actualizar
+          </button>
+          @if (b.status === 'CONFIRMED') {
+            <button mat-flat-button class="danger" (click)="cancel()" [disabled]="cancelling()">
+              <mat-icon>event_busy</mat-icon>
+              Cancelar reserva
+            </button>
+          }
+        </footer>
+
+        <mat-expansion-panel class="raw">
+          <mat-expansion-panel-header>
+            <mat-panel-title>Respuesta JSON</mat-panel-title>
+            <mat-panel-description class="mono"
+              >GET /api/bookings/{{ b.reference }}</mat-panel-description
+            >
+          </mat-expansion-panel-header>
+          <pre class="code-block" [innerHTML]="b | jsonHighlight"></pre>
+        </mat-expansion-panel>
+      </article>
+    } @else if (!booking.isLoading()) {
+      <app-empty-state
+        icon="confirmation_number"
+        heading="Consulta una reserva"
+        message="Escribe un localizador o elige una de la lista. Al reservar un vuelo o un hotel llegarás aquí directamente."
+      />
+    }
+  </section>
+</div>
