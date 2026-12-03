@@ -3,6 +3,7 @@
 [![CI](https://github.com/AdriMartinezMedina/travel-search-api/actions/workflows/ci.yml/badge.svg)](https://github.com/AdriMartinezMedina/travel-search-api/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange)
 ![Spring Boot 4](https://img.shields.io/badge/Spring%20Boot-4.2-6db33f)
+![Angular 22](https://img.shields.io/badge/Angular-22-dd0031)
 
 API REST para **buscar y reservar vuelos y hoteles**, hecha con Java 21 y Spring Boot 4.
 Es un proyecto personal para mi portfolio, inspirado en el tipo de producto con el que he trabajado en el sector turístico.
@@ -18,6 +19,20 @@ tras un rato sin uso tarda unos segundos en arrancar).
 
 ![Swagger UI](docs/swagger-overview.png)
 
+## Consola web
+
+En [`frontend/`](./frontend) hay una aplicación **Angular 22 + Angular Material** para usar el API sin escribir
+peticiones a mano: buscar y reservar vuelos y hoteles, consultar y cancelar reservas, y un **Explorador del API**
+(tipo Postman) con escenarios de error preparados, cURL y registro de todas las llamadas.
+
+```bash
+cd frontend && npm install
+npm start            # contra el API local (http://localhost:8080)
+npm run start:demo   # contra la demo pública, sin necesidad de Java
+```
+
+Abre http://localhost:4200. Detalles en [frontend/README.md](./frontend/README.md).
+
 ## Documentación
 
 | Documento | Contenido |
@@ -25,7 +40,8 @@ tras un rato sin uso tarda unos segundos en arrancar).
 | [docs/FUNCIONALIDADES.md](./docs/FUNCIONALIDADES.md) | Endpoints, reglas de negocio y errores |
 | [docs/TECNOLOGIAS.md](./docs/TECNOLOGIAS.md) | Lenguajes, stack y herramientas |
 | [docs/ARQUITECTURA.md](./docs/ARQUITECTURA.md) | Paquetes, flujo de una petición y decisiones técnicas |
-| [docs/DESPLIEGUE.md](./docs/DESPLIEGUE.md) | Vercel (contenedor), Docker y producción |
+| [docs/DESPLIEGUE.md](./docs/DESPLIEGUE.md) | Vercel (contenedor y consola web), Docker y producción |
+| [frontend/README.md](./frontend/README.md) | Consola web: páginas, arquitectura y scripts |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | Ramas (`master`, `develop`, `feature/*`) y cómo publicar |
 
 ## Qué hace
@@ -111,6 +127,8 @@ junto con la construcción de la imagen Docker.
 
 Java 21 · Spring Boot 4.2 (Web MVC, Data JPA, Validation, Actuator) · Hibernate · Flyway · H2 / PostgreSQL · springdoc-openapi (Swagger UI) ·
 JUnit 5 · MockMvc · AssertJ · Docker · GitHub Actions
+
+Consola web: Angular 22 · TypeScript · Angular Material 3 · RxJS · Vitest
 
 ## Autor
 

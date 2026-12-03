@@ -27,11 +27,25 @@ El proyecto usa el mismo [`Dockerfile`](../Dockerfile) que en local:
   generan despliegues de vista previa, sin las variables de producción (integración Git de Vercel). Ver
   [CONTRIBUTING.md](../CONTRIBUTING.md).
 
+## Consola web (frontend)
+
+La aplicación Angular de [`frontend/`](../frontend) es estática y se despliega como **otro proyecto de Vercel** sobre
+el mismo repositorio:
+
+- *Root Directory*: `frontend`. El resto lo toma de [`frontend/vercel.json`](../frontend/vercel.json): `npm run build`
+  y salida en `dist/frontend/browser`.
+- *Rewrites*: `/api/*`, `/actuator/*` y `/v3/api-docs` van a `https://travel-search-api.vercel.app`; cualquier otra
+  ruta, a `index.html` (rutas de la SPA). Para el navegador todo es el mismo origen, así que el API no necesita CORS.
+- Si el API cambia de dominio, basta con cambiar esas tres *rewrites* y `apiPublicUrl` en
+  `frontend/src/environments/environment.ts` (enlaces a Swagger UI y al contrato OpenAPI).
+- La CI (job `web`) comprueba formato, pasa los tests y hace el build de producción en cada *push*.
+
 ## Local
 
 ```bash
 ./mvnw spring-boot:run                      # http://localhost:8080
 docker build -t travel-search-api . && docker run -p 8080:8080 travel-search-api
+cd frontend && npm install && npm start     # consola web en http://localhost:4200
 ```
 
 ## Producción real

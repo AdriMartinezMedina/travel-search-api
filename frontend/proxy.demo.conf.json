@@ -1,0 +1,5 @@
+{
+  "/api": { "target": "https://travel-search-api.vercel.app", "secure": true, "changeOrigin": true },
+  "/actuator": { "target": "https://travel-search-api.vercel.app", "secure": true, "changeOrigin": true },
+  "/v3/api-docs": { "target": "https://travel-search-api.vercel.app", "secure": true, "changeOrigin": true }
+}
