@@ -22,22 +22,27 @@ export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
   factory: () => environment.apiBaseUrl,
 });
 
+export interface RequestOptions {
+  /** false keeps the call out of the activity log (calls the user did not make). */
+  log?: boolean;
+}
+
 /** Typed client for every endpoint of Travel Search API. Errors are always {@link ApiError}. */
 @Injectable({ providedIn: 'root' })
 export class TravelApi {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = inject(API_BASE_URL);
 
-  searchFlights(params: FlightSearchParams): Observable<FlightOffer[]> {
-    return this.get<FlightOffer[]>('/api/flights/search', toHttpParams({ ...params }));
+  searchFlights(params: FlightSearchParams, options?: RequestOptions): Observable<FlightOffer[]> {
+    return this.get<FlightOffer[]>('/api/flights/search', toHttpParams({ ...params }), options);
   }
 
   getFlight(id: number): Observable<FlightOffer> {
     return this.get<FlightOffer>(`/api/flights/${id}`);
   }
 
-  searchHotels(params: HotelSearchParams): Observable<HotelOffer[]> {
-    return this.get<HotelOffer[]>('/api/hotels/search', toHttpParams({ ...params }));
+  searchHotels(params: HotelSearchParams, options?: RequestOptions): Observable<HotelOffer[]> {
+    return this.get<HotelOffer[]>('/api/hotels/search', toHttpParams({ ...params }), options);
   }
 
   getHotel(id: number): Observable<Hotel> {
@@ -79,8 +84,9 @@ export class TravelApi {
     return `${this.baseUrl}${path}`;
   }
 
-  private get<T>(path: string, params?: HttpParams): Observable<T> {
-    return this.http.get<T>(this.url(path), { params }).pipe(catchError(toApiError));
+  private get<T>(path: string, params?: HttpParams, options?: RequestOptions): Observable<T> {
+    const context = new HttpContext().set(SKIP_API_LOG, options?.log === false);
+    return this.http.get<T>(this.url(path), { params, context }).pipe(catchError(toApiError));
   }
 }
 
