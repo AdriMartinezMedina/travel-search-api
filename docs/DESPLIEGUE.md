@@ -5,11 +5,17 @@
 Vercel no tiene runtime de Java, pero su **Container runtime** ejecuta cualquier imagen a partir de un `Dockerfile`.
 El proyecto usa el mismo [`Dockerfile`](../Dockerfile) que en local:
 
-- Variables del proyecto en Vercel: `PORT=8080` y `SPRING_H2_CONSOLE_ENABLED=false`.
-- La base de datos es H2 en memoria: cada arranque del contenedor regenera los datos de ejemplo y las reservas
-  hechas en la demo se pierden cuando Vercel lo duerme. Como Vercel reparte las peticiones entre varias instancias,
-  una reserva puede no encontrarse si la consulta llega a otra (las búsquedas no cambian: cada instancia genera los
-  mismos datos).
+- Variables del proyecto en Vercel: `PORT=8080`, `SPRING_H2_CONSOLE_ENABLED=false` y las que crea la integración de
+  **Neon** (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`...).
+- Vercel reparte las peticiones entre **varias instancias** del contenedor, así que la base de datos es PostgreSQL
+  compartida (Neon): una reserva hecha en una instancia se encuentra desde cualquier otra.
+  `DatabaseUrlEnvironmentPostProcessor` convierte `DATABASE_URL` (`postgresql://usuario:clave@host/bd`) en la
+  configuración JDBC de Spring. Las consultas van por el pooler (host `-pooler`, sin sentencias preparadas en el
+  servidor) y Flyway por la conexión directa (`DATABASE_URL_UNPOOLED`), porque su cerrojo es de sesión.
+- Al arrancar, Flyway aplica las migraciones pendientes (una sola vez aunque arranquen varias instancias) y la semilla
+  rellena solo los días que falten de la ventana de 60 días, con un cerrojo (`pg_advisory_xact_lock`) para que dos
+  instancias no los creen a la vez. Así siempre hay vuelos para los próximos 60 días sin duplicar nada.
+- Sin `DATABASE_URL` (local, tests) todo sigue igual: H2 en memoria con el mismo esquema de Flyway.
 - La imagen define `SERVER_FORWARD_HEADERS_STRATEGY=framework` para respetar `X-Forwarded-Proto` y `X-Forwarded-Host`
   del proxy: así la URL del servidor en Swagger es `https://` y el botón "Try it out" funciona desde la página segura.
 - El primer acceso tras un rato sin uso tarda unos segundos (arranque de la JVM y carga de datos).
@@ -24,6 +30,8 @@ docker build -t travel-search-api . && docker run -p 8080:8080 travel-search-api
 
 ## Producción real
 
-Para datos persistentes, cambia H2 por PostgreSQL con las propiedades estándar de Spring
-(`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`), desactiva la semilla
-(`APP_SEED_ENABLED=false`) y usa `spring.jpa.hibernate.ddl-auto=validate` con migraciones (Flyway).
+Para datos reales usa PostgreSQL: con `DATABASE_URL=postgresql://...` (como en la demo) o con las propiedades
+estándar de Spring (`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`), que tienen
+prioridad. Desactiva la semilla (`APP_SEED_ENABLED=false`). El esquema lo gestiona Flyway
+(`src/main/resources/db/migration`); Hibernate solo lo valida (`ddl-auto=validate`), así que cada cambio de las
+entidades va en una migración nueva `V<n>__descripcion.sql`.

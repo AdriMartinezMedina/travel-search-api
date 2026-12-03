@@ -36,9 +36,11 @@ HTTP ──► Controller ──► (Bean Validation sobre el record) ──► 
 - **DTOs como *records*** inmutables; las entidades JPA no salen nunca del servicio.
 - **Errores uniformes** en un único `@RestControllerAdvice`.
 - **Configuración por propiedades**: `server.port=${PORT:8080}` para plataformas que asignan puerto, semilla de datos
-  activable y H2 sustituible por otra base de datos sin cambiar código.
+  activable y H2 sustituible por PostgreSQL sin cambiar código (`DATABASE_URL` o `spring.datasource.*`).
+- **Esquema versionado con Flyway** (`db/migration`), en SQL portable que corre igual en H2 y PostgreSQL; Hibernate
+  solo lo valida al arrancar.
 
 ## Tests
 
-`./mvnw verify` ejecuta 19 tests: integración con la aplicación completa (MockMvc + H2, cada test con sus datos y
-*rollback*) y unitarios de la regla de disponibilidad.
+`./mvnw verify` ejecuta 23 tests: integración con la aplicación completa (MockMvc + H2 con el esquema de Flyway, cada
+test con sus datos y *rollback*), unitarios de la regla de disponibilidad y de la conversión de `DATABASE_URL`.

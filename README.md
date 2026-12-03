@@ -102,13 +102,13 @@ curl -X DELETE http://localhost:8080/api/bookings/TS-XXXXXX
 ./mvnw verify
 ```
 
-19 tests: de integración (aplicación completa con MockMvc y base de datos en memoria, cada test con sus propios datos y
-*rollback* al terminar) y unitarios para la regla de disponibilidad. Se ejecutan en GitHub Actions en cada *push*,
+23 tests: de integración (aplicación completa con MockMvc y base de datos en memoria, cada test con sus propios datos y
+*rollback* al terminar) y unitarios para la regla de disponibilidad y la conversión de `DATABASE_URL`. Se ejecutan en GitHub Actions en cada *push*,
 junto con la construcción de la imagen Docker.
 
 ## Stack
 
-Java 21 · Spring Boot 4.2 (Web MVC, Data JPA, Validation, Actuator) · Hibernate · H2 · springdoc-openapi (Swagger UI) ·
+Java 21 · Spring Boot 4.2 (Web MVC, Data JPA, Validation, Actuator) · Hibernate · Flyway · H2 / PostgreSQL · springdoc-openapi (Swagger UI) ·
 JUnit 5 · MockMvc · AssertJ · Docker · GitHub Actions
 
 ## Autor

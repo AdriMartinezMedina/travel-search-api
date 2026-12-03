@@ -5,7 +5,7 @@
 | Lenguaje | Dónde se usa |
 | --- | --- |
 | **Java 21** | Todo el código: *records* para peticiones y respuestas, *switch expressions*, streams |
-| **JPQL / SQL** | Consultas de los repositorios (Spring Data JPA) sobre H2 |
+| **JPQL / SQL** | Consultas de los repositorios (Spring Data JPA) y migraciones de Flyway, sobre H2 o PostgreSQL |
 | **YAML** | GitHub Actions |
 | **Dockerfile** | Imagen de la API (build multi-etapa) |
 
@@ -15,7 +15,8 @@
 | --- | --- | --- |
 | Framework | **Spring Boot 4.2** (Web MVC) | Estándar de la industria para APIs REST en Java |
 | Persistencia | **Spring Data JPA** + **Hibernate** | Repositorios declarativos, bloqueo optimista (`@Version`) y pesimista (`@Lock`) |
-| Base de datos | **H2** en memoria | Arranca sin instalar nada y con datos de ejemplo; se cambia por PostgreSQL con una propiedad |
+| Base de datos | **H2** en memoria; **PostgreSQL** (Neon) en la demo | H2 arranca sin instalar nada; con `DATABASE_URL` se usa PostgreSQL compartido entre instancias |
+| Migraciones | **Flyway** | Esquema versionado en SQL portable (H2 y PostgreSQL); Hibernate solo lo valida |
 | Validación | **Bean Validation** (Jakarta) | Reglas declarativas en los *records*, incluidas reglas entre campos |
 | Errores | **Problem Details** (RFC 9457) | Formato estándar para 400, 404 y 409 |
 | Documentación | **springdoc-openapi** (Swagger UI) | Contrato OpenAPI generado del código y consola para probar la API |

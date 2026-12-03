@@ -16,6 +16,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.jdbc.core.ConnectionCallback;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,42 +49,73 @@ class DataSeeder implements ApplicationRunner {
 			new Route("PMI", "CDG", 115, 85), new Route("MAD", "BCN", 75, 55), new Route("MAD", "AGP", 70, 49),
 			new Route("MAD", "LHR", 145, 95), new Route("BCN", "CDG", 110, 79));
 
+	/** Arbitrary fixed key of the seeding lock (pg_advisory_xact_lock). */
+	private static final long SEED_LOCK = 724_310_002L;
+
 	private final FlightRepository flights;
 
 	private final HotelRepository hotels;
 
+	private final JdbcTemplate jdbc;
+
 	private final int days;
 
-	DataSeeder(FlightRepository flights, HotelRepository hotels, @Value("${app.seed.days:60}") int days) {
+	DataSeeder(FlightRepository flights, HotelRepository hotels, JdbcTemplate jdbc,
+			@Value("${app.seed.days:60}") int days) {
 		this.flights = flights;
 		this.hotels = hotels;
+		this.jdbc = jdbc;
 		this.days = days;
 	}
 
+	/**
+	 * Fills the window [today, today + days) with flights for the days that have none, and adds the hotels if
+	 * there are none. With the in-memory database that means everything on each start; with a shared database
+	 * (several instances, data that outlives them) it only adds the days that have come into the window since.
+	 */
 	@Override
 	@Transactional
 	public void run(ApplicationArguments args) {
-		if (flights.count() > 0) {
-			return;
+		lockIfShared();
+		if (hotels.count() == 0) {
+			hotels.saveAll(createHotels());
 		}
-		List<Flight> created = createFlights(LocalDate.now());
+		LocalDate today = LocalDate.now();
+		List<Flight> created = new ArrayList<>();
+		for (int d = 0; d < days; d++) {
+			LocalDate date = today.plusDays(d);
+			if (!flights.existsByDepartureTimeGreaterThanEqualAndDepartureTimeLessThan(date.atStartOfDay(),
+					date.plusDays(1).atStartOfDay())) {
+				created.addAll(createFlights(date, d));
+			}
+		}
 		flights.saveAll(created);
-		hotels.saveAll(createHotels());
-		log.info("Demo data ready: {} flights over the next {} days and {} hotels", created.size(), days,
+		log.info("Demo data ready: {} new flights for the next {} days, {} hotels", created.size(), days,
 				hotels.count());
 	}
 
-	private List<Flight> createFlights(LocalDate today) {
+	/**
+	 * On PostgreSQL several instances can start at once: a transaction-scoped advisory lock makes them seed one
+	 * after the other, so the second one finds the days already filled. Released on commit.
+	 */
+	private void lockIfShared() {
+		boolean postgres = Boolean.TRUE.equals(jdbc.execute((ConnectionCallback<Boolean>) connection -> connection
+			.getMetaData()
+			.getDatabaseProductName()
+			.equalsIgnoreCase("PostgreSQL")));
+		if (postgres) {
+			jdbc.execute("select pg_advisory_xact_lock(" + SEED_LOCK + ")");
+		}
+	}
+
+	private List<Flight> createFlights(LocalDate date, int daysAhead) {
 		List<Flight> result = new ArrayList<>();
 		for (Route route : ROUTES) {
 			for (Route leg : List.of(route, new Route(route.to(), route.from(), route.minutes(), route.basePrice()))) {
-				for (int d = 0; d < days; d++) {
-					LocalDate date = today.plusDays(d);
-					Random random = new Random((leg.from() + leg.to()).hashCode() * 31L + date.toEpochDay());
-					int flightsThatDay = 2 + random.nextInt(3);
-					for (int i = 0; i < flightsThatDay; i++) {
-						result.add(createFlight(leg, date, i, flightsThatDay, random, d));
-					}
+				Random random = new Random((leg.from() + leg.to()).hashCode() * 31L + date.toEpochDay());
+				int flightsThatDay = 2 + random.nextInt(3);
+				for (int i = 0; i < flightsThatDay; i++) {
+					result.add(createFlight(leg, date, i, flightsThatDay, random, daysAhead));
 				}
 			}
 		}
