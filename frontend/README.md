@@ -3,6 +3,8 @@
 Aplicación web para **usar y probar** [Travel Search API](../README.md): buscar y reservar vuelos y hoteles como lo
 haría un cliente y, a la vez, ver cada petición que se hace al API.
 
+🌐 **En vivo:** [travel-search-web.vercel.app](https://travel-search-web.vercel.app)
+
 Hecha con **Angular 22** (componentes *standalone*, *signals*, *zoneless*, control de flujo `@if`/`@for`),
 **TypeScript** estricto y **Angular Material 3**, con tests unitarios en **Vitest**.
 

@@ -13,9 +13,14 @@ Todo el código y los datos son propios: aerolíneas y hoteles son ficticios.
 > It includes availability rules, concurrency control, validation with RFC 9457 error responses,
 > integration tests, Swagger docs, Docker and CI. Run it with `./mvnw spring-boot:run` and open
 > `http://localhost:8080/swagger-ui.html`, or try the live demo at https://travel-search-api.vercel.app.
+> A web console (Angular) to use and test the API is live at https://travel-search-web.vercel.app.
 
-🌐 **Demo en vivo:** [travel-search-api.vercel.app](https://travel-search-api.vercel.app) (Swagger UI; el primer acceso
-tras un rato sin uso tarda unos segundos en arrancar).
+🌐 **Demo en vivo:**
+
+- **Consola web:** [travel-search-web.vercel.app](https://travel-search-web.vercel.app): busca, reserva y prueba el API desde el navegador.
+- **API (Swagger UI):** [travel-search-api.vercel.app](https://travel-search-api.vercel.app).
+
+El primer acceso tras un rato sin uso tarda unos segundos en arrancar.
 
 ![Swagger UI](docs/swagger-overview.png)
 
@@ -24,6 +29,10 @@ tras un rato sin uso tarda unos segundos en arrancar).
 En [`frontend/`](./frontend) hay una aplicación **Angular 22 + Angular Material** para usar el API sin escribir
 peticiones a mano: buscar y reservar vuelos y hoteles, consultar y cancelar reservas, y un **Explorador del API**
 (tipo Postman) con escenarios de error preparados, cURL y registro de todas las llamadas.
+
+**Pruébala en vivo:** [travel-search-web.vercel.app](https://travel-search-web.vercel.app).
+
+Para arrancarla en local:
 
 ```bash
 cd frontend && npm install
