@@ -23,7 +23,9 @@ El proyecto usa el mismo [`Dockerfile`](../Dockerfile) que en local:
 - La imagen define `SERVER_FORWARD_HEADERS_STRATEGY=framework` para respetar `X-Forwarded-Proto` y `X-Forwarded-Host`
   del proxy: así la URL del servidor en Swagger es `https://` y el botón "Try it out" funciona desde la página segura.
 - El primer acceso tras un rato sin uso tarda unos segundos (arranque de la JVM y carga de datos).
-- Cada push a `main` despliega en producción (integración Git de Vercel).
+- Cada push a `master` (al publicar una versión) despliega en producción; `develop` y las ramas `feature/*`
+  generan despliegues de vista previa, sin las variables de producción (integración Git de Vercel). Ver
+  [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Local
 
