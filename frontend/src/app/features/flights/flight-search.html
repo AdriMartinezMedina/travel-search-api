@@ -4,93 +4,108 @@
   [endpoints]="['GET /api/flights/search', 'GET /api/flights/{id}', 'POST /api/bookings/flights']"
 />
 
-<form
-  class="panel search-form flight-form"
-  [formGroup]="form"
-  (ngSubmit)="search()"
-  aria-label="Buscar vuelos"
->
-  <div class="route">
+@if (compact() && lastQuery() && !editing()) {
+  @let q = lastQuery()!;
+  <app-search-summary
+    icon="flight"
+    [heading]="q.origin + ' → ' + q.destination"
+    [detail]="
+      (q.date | date: 'EEE, d MMM') +
+      ' · ' +
+      q.passengers +
+      (q.passengers === 1 ? ' pasajero' : ' pasajeros')
+    "
+    (edit)="editing.set(true)"
+  />
+} @else {
+  <form
+    class="panel search-form flight-form"
+    [formGroup]="form"
+    (ngSubmit)="search()"
+    aria-label="Buscar vuelos"
+  >
+    <div class="route">
+      <mat-form-field>
+        <mat-label>Origen</mat-label>
+        <mat-select formControlName="origin">
+          <mat-select-trigger>{{ cityOf(form.controls.origin.value) }}</mat-select-trigger>
+          @for (a of airports; track a.code) {
+            <mat-option [value]="a.code"
+              >{{ a.city }} <span class="mono muted">({{ a.code }})</span></mat-option
+            >
+          }
+        </mat-select>
+        <mat-icon matPrefix>flight_takeoff</mat-icon>
+      </mat-form-field>
+
+      <button
+        mat-icon-button
+        type="button"
+        class="swap"
+        (click)="swap()"
+        matTooltip="Intercambiar origen y destino"
+        aria-label="Intercambiar origen y destino"
+      >
+        <mat-icon>swap_horiz</mat-icon>
+      </button>
+
+      <mat-form-field>
+        <mat-label>Destino</mat-label>
+        <mat-select formControlName="destination">
+          <mat-select-trigger>{{ cityOf(form.controls.destination.value) }}</mat-select-trigger>
+          @for (a of destinations(); track a.code) {
+            <mat-option [value]="a.code"
+              >{{ a.city }} <span class="mono muted">({{ a.code }})</span></mat-option
+            >
+          }
+        </mat-select>
+        <mat-icon matPrefix>flight_land</mat-icon>
+      </mat-form-field>
+    </div>
+
     <mat-form-field>
-      <mat-label>Origen</mat-label>
-      <mat-select formControlName="origin">
-        <mat-select-trigger>{{ cityOf(form.controls.origin.value) }}</mat-select-trigger>
-        @for (a of airports; track a.code) {
-          <mat-option [value]="a.code"
-            >{{ a.city }} <span class="mono muted">({{ a.code }})</span></mat-option
-          >
-        }
-      </mat-select>
-      <mat-icon matPrefix>flight_takeoff</mat-icon>
+      <mat-label>Fecha de salida</mat-label>
+      <input
+        matInput
+        [matDatepicker]="picker"
+        formControlName="date"
+        [min]="minDate"
+        [max]="maxDate"
+      />
+      <mat-datepicker-toggle matIconSuffix [for]="picker" />
+      <mat-datepicker #picker />
+      @if (form.controls.date.invalid) {
+        <mat-error>{{ errorMessage(form.controls.date) }}</mat-error>
+      }
     </mat-form-field>
 
-    <button
-      mat-icon-button
-      type="button"
-      class="swap"
-      (click)="swap()"
-      matTooltip="Intercambiar origen y destino"
-      aria-label="Intercambiar origen y destino"
-    >
-      <mat-icon>swap_horiz</mat-icon>
-    </button>
+    <mat-form-field>
+      <mat-label>Pasajeros</mat-label>
+      <input matInput type="number" min="1" max="9" formControlName="passengers" />
+      <mat-icon matPrefix>group</mat-icon>
+      @if (form.controls.passengers.invalid) {
+        <mat-error>{{ errorMessage(form.controls.passengers) }}</mat-error>
+      }
+    </mat-form-field>
 
     <mat-form-field>
-      <mat-label>Destino</mat-label>
-      <mat-select formControlName="destination">
-        <mat-select-trigger>{{ cityOf(form.controls.destination.value) }}</mat-select-trigger>
-        @for (a of destinations(); track a.code) {
-          <mat-option [value]="a.code"
-            >{{ a.city }} <span class="mono muted">({{ a.code }})</span></mat-option
-          >
-        }
-      </mat-select>
-      <mat-icon matPrefix>flight_land</mat-icon>
+      <mat-label>Precio máximo</mat-label>
+      <input matInput type="number" min="1" formControlName="maxPrice" placeholder="Sin límite" />
+      <span matTextSuffix>€</span>
+      <mat-hint>Por pasajero</mat-hint>
+      @if (form.controls.maxPrice.invalid) {
+        <mat-error>{{ errorMessage(form.controls.maxPrice) }}</mat-error>
+      }
     </mat-form-field>
-  </div>
 
-  <mat-form-field>
-    <mat-label>Fecha de salida</mat-label>
-    <input
-      matInput
-      [matDatepicker]="picker"
-      formControlName="date"
-      [min]="minDate"
-      [max]="maxDate"
-    />
-    <mat-datepicker-toggle matIconSuffix [for]="picker" />
-    <mat-datepicker #picker />
-    @if (form.controls.date.invalid) {
-      <mat-error>{{ errorMessage(form.controls.date) }}</mat-error>
-    }
-  </mat-form-field>
-
-  <mat-form-field>
-    <mat-label>Pasajeros</mat-label>
-    <input matInput type="number" min="1" max="9" formControlName="passengers" />
-    <mat-icon matPrefix>group</mat-icon>
-    @if (form.controls.passengers.invalid) {
-      <mat-error>{{ errorMessage(form.controls.passengers) }}</mat-error>
-    }
-  </mat-form-field>
-
-  <mat-form-field>
-    <mat-label>Precio máximo</mat-label>
-    <input matInput type="number" min="1" formControlName="maxPrice" placeholder="Sin límite" />
-    <span matTextSuffix>€</span>
-    <mat-hint>Por pasajero</mat-hint>
-    @if (form.controls.maxPrice.invalid) {
-      <mat-error>{{ errorMessage(form.controls.maxPrice) }}</mat-error>
-    }
-  </mat-form-field>
-
-  <div class="actions">
-    <button mat-flat-button class="search-button" type="submit" [disabled]="loading()">
-      <mat-icon>search</mat-icon>
-      Buscar vuelos
-    </button>
-  </div>
-</form>
+    <div class="actions">
+      <button mat-flat-button class="search-button" type="submit" [disabled]="loading()">
+        <mat-icon>search</mat-icon>
+        Buscar vuelos
+      </button>
+    </div>
+  </form>
+}
 
 @if (loading()) {
   <mat-progress-bar mode="indeterminate" class="progress" aria-label="Buscando vuelos" />

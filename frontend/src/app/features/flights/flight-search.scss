@@ -235,13 +235,57 @@
     font-size: 1.6rem;
   }
 
+  .pass-main {
+    padding: 16px 18px 18px;
+  }
+
+  /* The stub goes under the journey: price on the left, button on the right */
   .pass-stub {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'amount button'
+      'pp button'
+      'seats button';
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 2px;
+    padding: 16px 18px;
     border-left: 0;
     border-top: 2px dashed var(--mat-sys-outline-variant);
 
     &::before,
     &::after {
-      display: none;
+      top: -12px;
+      bottom: auto;
+    }
+
+    &::before {
+      left: -12px;
+    }
+
+    &::after {
+      left: auto;
+      right: -12px;
+    }
+
+    .small {
+      grid-area: pp;
+    }
+
+    .amount {
+      grid-area: amount;
+      font-size: 1.55rem;
+    }
+
+    .seats {
+      grid-area: seats;
+    }
+
+    button {
+      grid-area: button;
+      margin-top: 0;
+      padding: 0 22px;
     }
   }
 }

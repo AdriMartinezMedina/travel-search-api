@@ -7,8 +7,11 @@ import {
   inject,
   OnInit,
   signal,
+  TemplateRef,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormControl, FormRecord, ReactiveFormsModule } from '@angular/forms';
+import { MatBottomSheet, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -26,6 +29,7 @@ import { environment } from '../../../environments/environment';
 import { TravelApi } from '../../core/api/travel-api';
 import { BookingHistory } from '../../core/state/booking-history';
 import { JsonHighlightPipe, MethodBadge, PageHeader, StatusBadge } from '../../shared/ui';
+import { compactViewport } from '../../shared/viewport';
 import { forkJoin } from 'rxjs';
 
 import { addDays, toIsoDate, today } from '../../shared/dates';
@@ -45,6 +49,7 @@ interface ExplorerResponse {
   selector: 'app-explorer',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NgTemplateOutlet,
     ReactiveFormsModule,
     RouterLink,
     MatButtonModule,
@@ -72,7 +77,12 @@ export class ExplorerPage implements OnInit {
   private readonly snackBar = inject(MatSnackBar);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly bottomSheet = inject(MatBottomSheet);
   private requestSubscription?: Subscription;
+  private pickerRef?: MatBottomSheetRef;
+
+  /** On a phone the endpoint list moves to a bottom sheet. */
+  protected readonly compact = compactViewport();
 
   protected readonly groups = groupBy(ENDPOINTS, (e) => e.group);
   protected readonly scenarios = SCENARIOS;
@@ -149,6 +159,15 @@ export class ExplorerPage implements OnInit {
       },
       error: () => undefined,
     });
+  }
+
+  protected openPicker(template: TemplateRef<unknown>): void {
+    this.pickerRef = this.bottomSheet.open(template, { panelClass: 'endpoint-sheet' });
+  }
+
+  protected closePicker(): void {
+    this.pickerRef?.dismiss();
+    this.pickerRef = undefined;
   }
 
   protected select(endpoint: EndpointDef, updateUrl = true): void {

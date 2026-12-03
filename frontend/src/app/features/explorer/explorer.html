@@ -3,39 +3,74 @@
   subtitle="Lanza cualquier petición contra el API y mira la respuesta tal cual: estado, cabeceras, tiempo y cuerpo. Incluye escenarios de error ya preparados."
 />
 
-<div class="layout">
-  <nav class="panel endpoint-list" aria-label="Endpoints">
-    @for (group of groups; track group.name) {
-      <p class="group">{{ group.name }}</p>
-      @for (endpoint of group.items; track endpoint.id) {
-        <button
-          type="button"
-          class="endpoint"
-          [class.active]="endpoint.id === selected().id"
-          [attr.aria-current]="endpoint.id === selected().id"
-          (click)="select(endpoint)"
-        >
-          <app-method-badge [method]="endpoint.method" />
-          <span class="path mono">{{ endpoint.path }}</span>
-        </button>
-      }
-    }
-
-    <div class="scenarios">
-      <button mat-stroked-button [matMenuTriggerFor]="scenarioMenu" class="scenario-button">
-        <mat-icon>science</mat-icon>
-        Escenarios de error
+<ng-template #endpointButtons>
+  @for (group of groups; track group.name) {
+    <p class="group">{{ group.name }}</p>
+    @for (endpoint of group.items; track endpoint.id) {
+      <button
+        type="button"
+        class="endpoint"
+        [class.active]="endpoint.id === selected().id"
+        [attr.aria-current]="endpoint.id === selected().id"
+        (click)="select(endpoint); closePicker()"
+      >
+        <app-method-badge [method]="endpoint.method" />
+        <span class="path mono">{{ endpoint.path }}</span>
       </button>
-      <mat-menu #scenarioMenu="matMenu" xPosition="after">
-        @for (scenario of scenarios; track scenario.label) {
-          <button mat-menu-item (click)="loadScenario(scenario)">
-            <app-status-badge [status]="scenario.expected" />
-            <span class="scenario-label">{{ scenario.label }}</span>
-          </button>
-        }
-      </mat-menu>
-    </div>
+    }
+  }
+</ng-template>
+
+<ng-template #picker>
+  <nav class="sheet" aria-labelledby="sheet-title">
+    <h2 id="sheet-title">Elige un endpoint</h2>
+    <ng-container [ngTemplateOutlet]="endpointButtons" />
   </nav>
+</ng-template>
+
+<mat-menu #scenarioMenu="matMenu" xPosition="after">
+  @for (scenario of scenarios; track scenario.label) {
+    <button mat-menu-item (click)="loadScenario(scenario)">
+      <app-status-badge [status]="scenario.expected" />
+      <span class="scenario-label">{{ scenario.label }}</span>
+    </button>
+  }
+</mat-menu>
+
+<div class="layout">
+  @if (compact()) {
+    <div class="picker-row">
+      <button type="button" class="picker" aria-haspopup="dialog" (click)="openPicker(picker)">
+        <span class="picker-text">
+          <span class="picker-label">Endpoint</span>
+          <span class="picker-path">
+            <app-method-badge [method]="selected().method" />
+            <span class="mono">{{ selected().path }}</span>
+          </span>
+        </span>
+        <mat-icon aria-hidden="true">expand_more</mat-icon>
+      </button>
+      <button
+        mat-stroked-button
+        class="scenario-icon"
+        [matMenuTriggerFor]="scenarioMenu"
+        aria-label="Escenarios de error"
+      >
+        <mat-icon>science</mat-icon>
+      </button>
+    </div>
+  } @else {
+    <nav class="panel endpoint-list" aria-label="Endpoints">
+      <ng-container [ngTemplateOutlet]="endpointButtons" />
+
+      <div class="scenarios">
+        <button mat-stroked-button [matMenuTriggerFor]="scenarioMenu" class="scenario-button">
+          <mat-icon>science</mat-icon>
+          Escenarios de error
+        </button>
+      </div>
+    </nav>
+  }
 
   <div class="workspace">
     <section class="panel request" aria-labelledby="request-title">
