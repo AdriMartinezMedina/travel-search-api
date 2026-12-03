@@ -13,5 +13,7 @@ WORKDIR /app
 RUN useradd --system --uid 1001 app
 USER app
 COPY --from=build /app/target/travel-search-api-*.jar app.jar
+# Size the heap to the container memory limit
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

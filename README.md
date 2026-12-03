@@ -11,9 +11,21 @@ Todo el código y los datos son propios: aerolíneas y hoteles son ficticios.
 > **In English:** a REST API to search and book flights and hotels, built with Java 21 and Spring Boot 4.
 > It includes availability rules, concurrency control, validation with RFC 9457 error responses,
 > integration tests, Swagger docs, Docker and CI. Run it with `./mvnw spring-boot:run` and open
-> `http://localhost:8080/swagger-ui.html`.
+> `http://localhost:8080/swagger-ui.html`, or try the live demo at https://travel-search-api.vercel.app.
+
+🌐 **Demo en vivo:** [travel-search-api.vercel.app](https://travel-search-api.vercel.app) (Swagger UI; el primer acceso
+tras un rato sin uso tarda unos segundos en arrancar).
 
 ![Swagger UI](docs/swagger-overview.png)
+
+## Documentación
+
+| Documento | Contenido |
+| --- | --- |
+| [docs/FUNCIONALIDADES.md](./docs/FUNCIONALIDADES.md) | Endpoints, reglas de negocio y errores |
+| [docs/TECNOLOGIAS.md](./docs/TECNOLOGIAS.md) | Lenguajes, stack y herramientas |
+| [docs/ARQUITECTURA.md](./docs/ARQUITECTURA.md) | Paquetes, flujo de una petición y decisiones técnicas |
+| [docs/DESPLIEGUE.md](./docs/DESPLIEGUE.md) | Vercel (contenedor), Docker y producción |
 
 ## Qué hace
 
