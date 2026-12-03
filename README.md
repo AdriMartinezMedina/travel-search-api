@@ -26,6 +26,7 @@ tras un rato sin uso tarda unos segundos en arrancar).
 | [docs/TECNOLOGIAS.md](./docs/TECNOLOGIAS.md) | Lenguajes, stack y herramientas |
 | [docs/ARQUITECTURA.md](./docs/ARQUITECTURA.md) | Paquetes, flujo de una petición y decisiones técnicas |
 | [docs/DESPLIEGUE.md](./docs/DESPLIEGUE.md) | Vercel (contenedor), Docker y producción |
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | Ramas (`master`, `develop`, `feature/*`) y cómo publicar |
 
 ## Qué hace
 
