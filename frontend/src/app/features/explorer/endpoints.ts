@@ -1,5 +1,17 @@
 import { addDays, toIsoDate, today } from '../../shared/dates';
 
+/**
+ * Ids of a real flight and hotel, read from the API when the Explorer opens. They cannot be fixed:
+ * the database assigns them, and the public demo recreates its data every day.
+ */
+export interface ExampleIds {
+  flightId: number;
+  hotelId: number;
+}
+
+/** Used until the real ids arrive (or if the API cannot be reached). */
+export const FALLBACK_IDS: ExampleIds = { flightId: 1, hotelId: 1 };
+
 export type ParamType = 'string' | 'integer' | 'number' | 'date' | 'enum';
 
 export interface ParamDef {
@@ -10,7 +22,7 @@ export interface ParamDef {
   description: string;
   options?: string[];
   /** Example value put in the form. */
-  example?: () => string;
+  example?: (ids: ExampleIds) => string;
 }
 
 export interface EndpointDef {
@@ -21,7 +33,7 @@ export interface EndpointDef {
   summary: string;
   description: string;
   params: ParamDef[];
-  body?: () => unknown;
+  body?: (ids: ExampleIds) => unknown;
   responses: { status: number; description: string }[];
 }
 
@@ -99,7 +111,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
         type: 'integer',
         required: true,
         description: 'Id del vuelo',
-        example: () => '1',
+        example: (ids) => String(ids.flightId),
       },
     ],
     responses: [
@@ -186,7 +198,7 @@ export const ENDPOINTS: readonly EndpointDef[] = [
         type: 'integer',
         required: true,
         description: 'Id del hotel',
-        example: () => '1',
+        example: (ids) => String(ids.hotelId),
       },
     ],
     responses: [
@@ -202,7 +214,12 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     summary: 'Reservar plazas en un vuelo',
     description: 'Devuelve 201 con la reserva y su localizador en la cabecera Location.',
     params: [],
-    body: () => ({ flightId: 1, holderName: 'Laura García', email: 'laura@example.com', seats: 2 }),
+    body: (ids) => ({
+      flightId: ids.flightId,
+      holderName: 'Laura García',
+      email: 'laura@example.com',
+      seats: 2,
+    }),
     responses: [
       { status: 201, description: 'Reserva creada' },
       { status: 400, description: 'Campos no válidos' },
@@ -219,8 +236,8 @@ export const ENDPOINTS: readonly EndpointDef[] = [
     description:
       'Devuelve 201 con la reserva. El hotel se bloquea mientras se comprueba la disponibilidad.',
     params: [],
-    body: () => ({
-      hotelId: 1,
+    body: (ids) => ({
+      hotelId: ids.hotelId,
       holderName: 'Laura García',
       email: 'laura@example.com',
       checkIn: inDays(14)(),
@@ -297,7 +314,7 @@ export interface Scenario {
   expected: number;
   endpoint: string;
   values?: Record<string, string>;
-  body?: () => unknown;
+  body?: (ids: ExampleIds) => unknown;
 }
 
 export const SCENARIOS: readonly Scenario[] = [
@@ -323,7 +340,7 @@ export const SCENARIOS: readonly Scenario[] = [
     label: 'Reserva con email y plazas no válidos',
     expected: 400,
     endpoint: 'bookFlight',
-    body: () => ({ flightId: 1, holderName: '', email: 'no-es-un-email', seats: 0 }),
+    body: (ids) => ({ flightId: ids.flightId, holderName: '', email: 'no-es-un-email', seats: 0 }),
   },
   { label: 'Vuelo inexistente', expected: 404, endpoint: 'getFlight', values: { id: '999999' } },
   {
@@ -336,8 +353,8 @@ export const SCENARIOS: readonly Scenario[] = [
     label: 'Más huéspedes de los que caben',
     expected: 409,
     endpoint: 'bookHotel',
-    body: () => ({
-      hotelId: 1,
+    body: (ids) => ({
+      hotelId: ids.hotelId,
       holderName: 'Laura García',
       email: 'laura@example.com',
       checkIn: inDays(14)(),
