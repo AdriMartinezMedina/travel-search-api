@@ -85,7 +85,7 @@
   </mat-form-field>
 
   <div class="actions">
-    <button mat-flat-button type="submit" [disabled]="loading()">
+    <button mat-flat-button class="search-button" type="submit" [disabled]="loading()">
       <mat-icon>search</mat-icon>
       Buscar vuelos
     </button>
@@ -126,58 +126,77 @@
     >
       <mat-button-toggle value="PRICE">Precio</mat-button-toggle>
       <mat-button-toggle value="DURATION">Duración</mat-button-toggle>
-      <mat-button-toggle value="DEPARTURE">Hora</mat-button-toggle>
+      <mat-button-toggle value="DEPARTURE">Salida</mat-button-toggle>
     </mat-button-toggle-group>
   </div>
 
   @if (offers.length) {
     <ul class="result-list" [class.stale]="loading()">
       @for (offer of offers; track offer.id) {
-        <li class="panel flight">
-          <div class="airline">
-            <span class="airline-logo" aria-hidden="true">{{ offer.airline.charAt(0) }}</span>
-            <div>
+        <li class="pass">
+          <div class="pass-main">
+            <div class="airline">
+              <span class="airline-logo" aria-hidden="true">{{
+                offer.flightNumber.slice(0, 2)
+              }}</span>
               <strong>{{ offer.airline }}</strong>
               <span class="mono muted">{{ offer.flightNumber }}</span>
+              <span class="tags">
+                @if (offer.id === cheapestId()) {
+                  <span class="chip best">Mejor precio</span>
+                }
+                @if (offer.id === fastestId()) {
+                  <span class="chip"><mat-icon>bolt</mat-icon>Más rápido</span>
+                }
+              </span>
+            </div>
+
+            <div class="timeline">
+              <div class="point">
+                <span class="time">{{ offer.departureTime | date: 'HH:mm' }}</span>
+                <span class="place"
+                  ><span class="code">{{ offer.origin }}</span> {{ cityOf(offer.origin) }}</span
+                >
+              </div>
+              <div class="track">
+                <span class="muted">{{ offer.durationMinutes | duration }} · directo</span>
+                <span class="line" aria-hidden="true">
+                  <span class="from"></span>
+                  <span class="dash"></span>
+                  <mat-icon>flight</mat-icon>
+                  <span class="dash"></span>
+                  <span class="to"></span>
+                </span>
+              </div>
+              <div class="point end">
+                <span class="time">{{ offer.arrivalTime | date: 'HH:mm' }}</span>
+                <span class="place"
+                  >{{ cityOf(offer.destination) }}
+                  <span class="code">{{ offer.destination }}</span></span
+                >
+              </div>
             </div>
           </div>
 
-          <div class="timeline">
-            <div class="point">
-              <span class="time">{{ offer.departureTime | date: 'HH:mm' }}</span>
-              <span class="code">{{ offer.origin }}</span>
-            </div>
-            <div class="track">
-              <span class="muted">{{ offer.durationMinutes | duration }}</span>
-              <span class="line" aria-hidden="true"><mat-icon>flight</mat-icon></span>
-              <span class="muted">Directo</span>
-            </div>
-            <div class="point">
-              <span class="time">{{ offer.arrivalTime | date: 'HH:mm' }}</span>
-              <span class="code">{{ offer.destination }}</span>
-            </div>
-          </div>
-
-          <div class="tags">
-            @if (offer.id === cheapestId()) {
-              <span class="chip success"><mat-icon>savings</mat-icon>Más barato</span>
-            }
-            @if (offer.id === fastestId()) {
-              <span class="chip"><mat-icon>bolt</mat-icon>Más rápido</span>
-            }
-            <span class="chip" [class.warning]="offer.seatsLeft < 10">
-              <mat-icon>airline_seat_recline_normal</mat-icon>
-              {{ offer.seatsLeft }} {{ offer.seatsLeft === 1 ? 'plaza' : 'plazas' }}
-            </span>
-          </div>
-
-          <div class="price">
-            <span class="amount">{{ offer.pricePerPassenger | currency }}</span>
-            <span class="muted small">por pasajero</span>
+          <div class="pass-stub">
             @if (offer.passengers > 1) {
-              <span class="small">Total {{ offer.totalPrice | currency }}</span>
+              <span class="muted small">{{ offer.pricePerPassenger | currency }} por persona</span>
+              <span class="amount">{{ offer.totalPrice | currency }}</span>
+            } @else {
+              <span class="muted small">Precio por persona</span>
+              <span class="amount">{{ offer.pricePerPassenger | currency }}</span>
             }
-            <button mat-flat-button (click)="book(offer)">Reservar</button>
+            <span class="seats" [class.low]="offer.seatsLeft < 10">
+              @if (offer.seatsLeft < 10) {
+                Solo
+                {{
+                  offer.seatsLeft === 1 ? 'queda 1 plaza' : 'quedan ' + offer.seatsLeft + ' plazas'
+                }}
+              } @else {
+                {{ offer.seatsLeft }} plazas libres
+              }
+            </span>
+            <button mat-flat-button class="ink" (click)="book(offer)">Reservar</button>
           </div>
         </li>
       }

@@ -188,6 +188,15 @@ export class HotelSearchPage implements OnInit {
       });
   }
 
+  /** "Casa Llevant Boutique" → "CL": the cover of a hotel without photos. */
+  protected initials(name: string): string {
+    const words = name.split(/\s+/).filter((w) => !/^(hotel|hostal|i|de|del|la|el)$/i.test(w));
+    return (words.length ? words : name.split(/\s+/))
+      .slice(0, 2)
+      .map((w) => w.charAt(0).toUpperCase())
+      .join('');
+  }
+
   protected cityLabel(value: string): string {
     return HOTEL_CITIES.find((c) => c.value === value)?.label ?? value;
   }

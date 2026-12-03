@@ -31,9 +31,10 @@
   gap: 8px;
   align-items: center;
   width: 100%;
-  padding: 8px;
+  min-height: 40px;
+  padding: 6px 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   background: none;
   color: inherit;
   font: inherit;
@@ -45,8 +46,8 @@
   }
 
   &.active {
-    background: var(--mat-sys-secondary-container);
-    color: var(--mat-sys-on-secondary-container);
+    background: light-dark(#eef2fb, #1b2c55);
+    box-shadow: inset 0 0 0 1px light-dark(#d6e0f7, #2a3f73);
   }
 
   .path {
@@ -80,14 +81,16 @@
 
 h2 {
   margin: 0;
-  font: var(--mat-sys-title-large);
-  font-weight: 600;
+  font: 600 1.25rem/1.25 var(--app-display);
+  letter-spacing: -0.02em;
 }
 
 h3 {
-  margin: 20px 0 10px;
-  font: var(--mat-sys-title-small);
-  font-weight: 600;
+  margin: 22px 0 10px;
+  font: 600 0.75rem var(--mat-sys-body-small-font);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
 }
 
 .request-head {
@@ -105,11 +108,11 @@ h3 {
   display: flex;
   gap: 12px;
   align-items: center;
-  margin-top: 16px;
-  padding: 8px 8px 8px 12px;
-  border: 1px solid var(--mat-sys-outline-variant);
+  margin-top: 18px;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid light-dark(#dce1e8, #2a3850);
   border-radius: 12px;
-  background: var(--mat-sys-surface-container-low);
+  background: var(--mat-sys-surface);
 
   .url {
     flex: 1;
@@ -154,6 +157,32 @@ h3 {
   padding: 0;
   list-style: none;
   font-size: 0.88rem;
+}
+
+/* The response is always a dark console, whatever the theme */
+.response {
+  color-scheme: dark;
+  border-color: #1f2b3d;
+  background: var(--app-ink);
+  color: #e6ecf5;
+  box-shadow: 0 30px 60px -34px rgb(14 23 38 / 60%);
+  --mat-tab-divider-color: #1f2b3d;
+  --mat-tab-active-indicator-color: #9dbbff;
+
+  h3,
+  .muted {
+    color: #a9b4c5;
+  }
+
+  .code-block {
+    border: 1px solid #1f2b3d;
+    background: rgb(0 0 0 / 22%);
+  }
+
+  .headers th,
+  .headers td {
+    border-color: #1f2b3d;
+  }
 }
 
 .response-head {
@@ -223,11 +252,18 @@ h3 {
 .placeholder {
   display: grid;
   justify-items: center;
-  padding: 32px;
-  color: var(--mat-sys-on-surface-variant);
+  gap: 4px;
+  padding: 36px;
+  border: 1px dashed #2a3850;
+  border-radius: 12px;
+  color: #a9b4c5;
 
   mat-icon {
-    color: var(--mat-sys-primary);
+    color: #9dbbff;
+  }
+
+  p {
+    margin: 0;
   }
 }
 

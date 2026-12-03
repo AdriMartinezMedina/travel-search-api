@@ -24,24 +24,28 @@ import { formatDuration } from './dates';
       min-width: 3.6em;
       padding: 2px 6px;
       border-radius: 6px;
-      font: 600 0.72rem/1.4 var(--app-mono);
+      font: 600 0.7rem/1.5 var(--app-mono);
       text-align: center;
       letter-spacing: 0.02em;
-      color: #fff;
-      background: #64748b;
+      color: var(--mat-sys-on-surface-variant);
+      background: var(--mat-sys-surface-container-high);
     }
     [data-method='GET'] {
-      background: #2563eb;
+      background: light-dark(#e8eefc, #1b2c55);
+      color: light-dark(#163c96, #b8cdff);
     }
     [data-method='POST'] {
-      background: #059669;
+      background: light-dark(#e6f4ec, #123524);
+      color: light-dark(#11603a, #9ee6c0);
     }
     [data-method='PUT'],
     [data-method='PATCH'] {
-      background: #d97706;
+      background: light-dark(#fcede5, #3a1a12);
+      color: light-dark(#8a3410, #ffb48a);
     }
     [data-method='DELETE'] {
-      background: #dc2626;
+      background: light-dark(#fde8e6, #3d1512);
+      color: light-dark(#a3271b, #ffaca3);
     }
   `,
 })
@@ -64,16 +68,16 @@ export class MethodBadge {
       color: var(--mat-sys-on-surface-variant);
     }
     [data-kind='ok'] {
-      background: #dcfce7;
-      color: #166534;
+      background: light-dark(#e6f4ec, #123524);
+      color: light-dark(#11603a, #9ee6c0);
     }
     [data-kind='client'] {
-      background: #fef3c7;
-      color: #92400e;
+      background: light-dark(#fcede5, #3a1a12);
+      color: light-dark(#8a3410, #ffb48a);
     }
     [data-kind='error'] {
-      background: #fee2e2;
-      color: #991b1b;
+      background: light-dark(#fde8e6, #3d1512);
+      color: light-dark(#a3271b, #ffaca3);
     }
   `,
 })
@@ -143,16 +147,16 @@ const STATUS_TEXT: Record<number, string> = {
       align-items: flex-end;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 28px;
     }
     h1 {
       margin: 0;
-      font: var(--mat-sys-headline-medium);
-      font-weight: 600;
-      letter-spacing: -0.01em;
+      font: 600 clamp(2rem, 3.4vw, 2.5rem) / 1.05 var(--app-display);
+      letter-spacing: -0.03em;
     }
     .subtitle {
-      margin: 4px 0 0;
+      margin: 8px 0 0;
+      font-size: 1rem;
       color: var(--mat-sys-on-surface-variant);
       max-width: 62ch;
     }
@@ -168,10 +172,11 @@ const STATUS_TEXT: Record<number, string> = {
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px 4px 4px;
-      border-radius: 8px;
-      background: var(--mat-sys-surface-container);
-      font-size: 0.8rem;
+      padding: 5px 12px 5px 5px;
+      border: 1px solid var(--mat-sys-outline-variant);
+      border-radius: 999px;
+      background: var(--mat-sys-surface-container-lowest);
+      font-size: 0.78rem;
     }
   `,
 })
@@ -229,8 +234,8 @@ export class PageHeader {
       color: var(--mat-sys-on-error-container);
     }
     .alert[data-status='409'] {
-      background: #fff4e5;
-      color: #7a4100;
+      background: var(--app-rust-container);
+      color: var(--app-rust);
     }
     .icon {
       flex-shrink: 0;

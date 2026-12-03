@@ -20,7 +20,7 @@ export const AIRPORTS: readonly Airport[] = [
 ];
 
 /** Routes with flights; each one is flown in both directions. */
-const ROUTES: readonly (readonly [string, string])[] = [
+export const ROUTES: readonly (readonly [string, string])[] = [
   ['PMI', 'MAD'],
   ['PMI', 'BCN'],
   ['PMI', 'VLC'],
