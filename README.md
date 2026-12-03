@@ -32,6 +32,14 @@ peticiones a mano: buscar y reservar vuelos y hoteles, consultar y cancelar rese
 
 **Pruébala en vivo:** [travel-search-web.vercel.app](https://travel-search-web.vercel.app).
 
+![Consola web: inicio con el estado del API](docs/webapp-home.png)
+
+| Vuelos | Hoteles |
+| --- | --- |
+| ![Búsqueda de vuelos en la consola web](docs/webapp-flights.png) | ![Búsqueda de hoteles en la consola web](docs/webapp-hotels.png) |
+| **Explorador del API** | **Actividad** |
+| ![Explorador del API con un escenario de error 400](docs/webapp-explorer.png) | ![Registro de actividad con las llamadas al API](docs/webapp-activity.png) |
+
 Para arrancarla en local:
 
 ```bash

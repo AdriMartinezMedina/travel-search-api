@@ -5,6 +5,8 @@ haría un cliente y, a la vez, ver cada petición que se hace al API.
 
 🌐 **En vivo:** [travel-search-web.vercel.app](https://travel-search-web.vercel.app)
 
+![Consola web: inicio con el estado del API](../docs/webapp-home.png)
+
 Hecha con **Angular 22** (componentes *standalone*, *signals*, *zoneless*, control de flujo `@if`/`@for`),
 **TypeScript** estricto y **Angular Material 3**, con tests unitarios en **Vitest**.
 
@@ -26,6 +28,12 @@ Además:
 - **Búsquedas enlazables**: los filtros van en la URL (`/flights?origin=PMI&destination=MAD&date=…`).
 - **Arranque en frío de la demo**: si el API tarda en despertar, la app lo indica y reintenta sola.
 - **Tema claro y oscuro**, diseño *responsive* y accesible (navegación por teclado, `aria-*`, enlace para saltar al contenido).
+
+| Vuelos | Hoteles |
+| --- | --- |
+| ![Búsqueda de vuelos en la consola web](../docs/webapp-flights.png) | ![Búsqueda de hoteles en la consola web](../docs/webapp-hotels.png) |
+| **Explorador del API** | **Actividad** |
+| ![Explorador del API con un escenario de error 400](../docs/webapp-explorer.png) | ![Registro de actividad con las llamadas al API](../docs/webapp-activity.png) |
 
 ## Arquitectura
 
