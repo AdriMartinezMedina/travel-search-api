@@ -1,0 +1,182 @@
+<app-page-header
+  heading="Hoteles"
+  subtitle="Solo aparecen hoteles con habitaciones libres todas las noches de la estancia y en los que caben los huéspedes."
+  [endpoints]="['GET /api/hotels/search', 'GET /api/hotels/{id}', 'POST /api/bookings/hotels']"
+/>
+
+<form
+  class="panel search-form"
+  [formGroup]="form"
+  (ngSubmit)="search()"
+  aria-label="Buscar hoteles"
+>
+  <mat-form-field>
+    <mat-label>Ciudad</mat-label>
+    <mat-select formControlName="city">
+      @for (c of cities; track c.value) {
+        <mat-option [value]="c.value">{{ c.label }}</mat-option>
+      }
+    </mat-select>
+    <mat-icon matPrefix>location_city</mat-icon>
+  </mat-form-field>
+
+  <mat-form-field class="dates">
+    <mat-label>Entrada – salida</mat-label>
+    <mat-date-range-input [rangePicker]="rangePicker" [min]="minDate" [max]="maxDate">
+      <input matStartDate formControlName="checkIn" placeholder="Entrada" />
+      <input matEndDate formControlName="checkOut" placeholder="Salida" />
+    </mat-date-range-input>
+    <mat-datepicker-toggle matIconSuffix [for]="rangePicker" />
+    <mat-date-range-picker #rangePicker />
+    @if (form.controls.checkIn.invalid) {
+      <mat-error>Entrada: {{ errorMessage(form.controls.checkIn) }}</mat-error>
+    } @else if (form.controls.checkOut.invalid) {
+      <mat-error>Salida: {{ errorMessage(form.controls.checkOut) }}</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Huéspedes</mat-label>
+    <input matInput type="number" min="1" max="20" formControlName="guests" />
+    <mat-icon matPrefix>group</mat-icon>
+    @if (form.controls.guests.invalid) {
+      <mat-error>{{ errorMessage(form.controls.guests) }}</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Habitaciones</mat-label>
+    <input matInput type="number" min="1" max="5" formControlName="rooms" />
+    <mat-icon matPrefix>bed</mat-icon>
+    @if (form.controls.rooms.invalid) {
+      <mat-error>{{ errorMessage(form.controls.rooms) }}</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Estrellas mínimas</mat-label>
+    <mat-select formControlName="minStars">
+      <mat-option [value]="null">Cualquiera</mat-option>
+      @for (s of starOptions; track s) {
+        <mat-option [value]="s">{{ s }}★ o más</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Precio máximo</mat-label>
+    <input
+      matInput
+      type="number"
+      min="1"
+      formControlName="maxPricePerNight"
+      placeholder="Sin límite"
+    />
+    <span matTextSuffix>€</span>
+    <mat-hint>Por habitación y noche</mat-hint>
+    @if (form.controls.maxPricePerNight.invalid) {
+      <mat-error>{{ errorMessage(form.controls.maxPricePerNight) }}</mat-error>
+    }
+  </mat-form-field>
+
+  <div class="actions">
+    <button mat-flat-button type="submit" [disabled]="loading()">
+      <mat-icon>search</mat-icon>
+      Buscar hoteles
+    </button>
+  </div>
+</form>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" class="progress" aria-label="Buscando hoteles" />
+}
+
+@if (error(); as err) {
+  <div class="feedback">
+    <app-problem-alert
+      [error]="err"
+      [retryable]="err.status === 0 || err.status >= 500"
+      (retry)="search()"
+    />
+  </div>
+}
+
+@if (results(); as offers) {
+  <div class="results-bar">
+    <div>
+      <h2>Hoteles en {{ cityLabel(lastQuery()!.city) }}</h2>
+      <span class="meta">
+        {{ lastQuery()!.checkIn | date: 'd MMM' }} – {{ lastQuery()!.checkOut | date: 'd MMM y' }} ·
+        {{ lastQuery()!.guests }} huéspedes · {{ lastQuery()!.rooms }}
+        {{ lastQuery()!.rooms === 1 ? 'habitación' : 'habitaciones' }} · {{ offers.length }}
+        {{ offers.length === 1 ? 'hotel' : 'hoteles' }}
+        @if (lowestPrice() !== undefined) {
+          · desde {{ lowestPrice() | currency }}/noche
+        }
+      </span>
+    </div>
+    <mat-button-toggle-group
+      [formControl]="form.controls.sort"
+      aria-label="Ordenar por"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="PRICE">Precio</mat-button-toggle>
+      <mat-button-toggle value="RATING">Nota</mat-button-toggle>
+      <mat-button-toggle value="STARS">Estrellas</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+
+  @if (offers.length) {
+    <ul class="result-list hotels" [class.stale]="loading()">
+      @for (offer of offers; track offer.id) {
+        <li class="panel hotel">
+          <div class="cover" [attr.data-hue]="offer.id % 5" aria-hidden="true">
+            <mat-icon>hotel</mat-icon>
+          </div>
+          <div class="info">
+            <div class="stars" [attr.aria-label]="offer.stars + ' estrellas'">
+              @for (s of stars(offer.stars); track s) {
+                <mat-icon>star</mat-icon>
+              }
+            </div>
+            <h3>{{ offer.name }}</h3>
+            <p class="muted"><mat-icon inline>location_on</mat-icon> {{ cityLabel(offer.city) }}</p>
+            <div class="badges">
+              <span class="rating">{{ offer.rating | number: '1.1-1' }}</span>
+              <span class="rating-text">{{ ratingLabel(offer.rating) }}</span>
+              <span class="chip" [class.warning]="offer.roomsLeft <= 5">
+                <mat-icon>meeting_room</mat-icon>
+                {{ offer.roomsLeft }}
+                {{ offer.roomsLeft === 1 ? 'habitación libre' : 'habitaciones libres' }}
+              </span>
+            </div>
+          </div>
+          <div class="price">
+            <span class="amount">{{ offer.pricePerNight | currency }}</span>
+            <span class="muted small">por noche y habitación</span>
+            <span class="small">
+              {{ offer.nights }} {{ offer.nights === 1 ? 'noche' : 'noches' }} ·
+              {{ offer.rooms }} hab. ·
+              <strong>{{ offer.totalPrice | currency }}</strong>
+            </span>
+            <button mat-flat-button (click)="book(offer)">Reservar</button>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <app-empty-state
+      icon="hotel"
+      heading="No hay hoteles disponibles"
+      message="Ningún hotel tiene habitaciones libres todas las noches, o los huéspedes no caben en las habitaciones pedidas. Prueba con más habitaciones u otras fechas."
+    />
+  }
+} @else if (!loading() && !error()) {
+  <div class="feedback">
+    <app-empty-state
+      icon="travel_explore"
+      heading="Elige ciudad y fechas"
+      message="13 hoteles ficticios en Palma, Madrid, Barcelona, Valencia, Málaga, Londres y París. Estancias de 1 a 30 noches."
+    />
+  </div>
+}

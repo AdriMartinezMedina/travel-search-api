@@ -1,0 +1,357 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  output,
+  Pipe,
+  PipeTransform,
+} from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+
+import { ApiError } from '../core/api/api-error';
+import { formatDuration } from './dates';
+
+/** HTTP method as a coloured tag: GET, POST, DELETE... */
+@Component({
+  selector: 'app-method-badge',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<span class="method" [attr.data-method]="method()">{{ method() }}</span>`,
+  styles: `
+    .method {
+      display: inline-block;
+      min-width: 3.6em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font: 600 0.72rem/1.4 var(--app-mono);
+      text-align: center;
+      letter-spacing: 0.02em;
+      color: #fff;
+      background: #64748b;
+    }
+    [data-method='GET'] {
+      background: #2563eb;
+    }
+    [data-method='POST'] {
+      background: #059669;
+    }
+    [data-method='PUT'],
+    [data-method='PATCH'] {
+      background: #d97706;
+    }
+    [data-method='DELETE'] {
+      background: #dc2626;
+    }
+  `,
+})
+export class MethodBadge {
+  readonly method = input.required<string>();
+}
+
+/** HTTP status code coloured by class (2xx, 4xx, 5xx...). */
+@Component({
+  selector: 'app-status-badge',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<span class="status" [attr.data-kind]="kind()">{{ label() }}</span>`,
+  styles: `
+    .status {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font: 600 0.75rem/1.4 var(--app-mono);
+      background: var(--mat-sys-surface-container-high);
+      color: var(--mat-sys-on-surface-variant);
+    }
+    [data-kind='ok'] {
+      background: #dcfce7;
+      color: #166534;
+    }
+    [data-kind='client'] {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    [data-kind='error'] {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+  `,
+})
+export class StatusBadge {
+  readonly status = input<number | null>(null);
+  readonly pending = input(false);
+
+  protected readonly kind = computed(() => {
+    const s = this.status();
+    if (this.pending() || s === null) return 'pending';
+    if (s >= 200 && s < 400) return 'ok';
+    if (s >= 400 && s < 500) return 'client';
+    return 'error';
+  });
+
+  protected readonly label = computed(() => {
+    const s = this.status();
+    if (this.pending()) return '···';
+    if (s === null) return '—';
+    if (s === 0) return 'sin red';
+    return `${s} ${STATUS_TEXT[s] ?? ''}`.trim();
+  });
+}
+
+const STATUS_TEXT: Record<number, string> = {
+  200: 'OK',
+  201: 'Created',
+  204: 'No Content',
+  400: 'Bad Request',
+  404: 'Not Found',
+  405: 'Method Not Allowed',
+  409: 'Conflict',
+  500: 'Server Error',
+  502: 'Bad Gateway',
+  503: 'Unavailable',
+};
+
+/** Title of a page, with the endpoints it uses, so the link with the API is always visible. */
+@Component({
+  selector: 'app-page-header',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MethodBadge],
+  template: `
+    <header class="page-header">
+      <div>
+        <h1>{{ heading() }}</h1>
+        @if (subtitle()) {
+          <p class="subtitle">{{ subtitle() }}</p>
+        }
+      </div>
+      @if (endpoints().length) {
+        <ul class="endpoints" aria-label="Endpoints usados en esta página">
+          @for (endpoint of parsedEndpoints(); track endpoint.path + endpoint.method) {
+            <li>
+              <app-method-badge [method]="endpoint.method" />
+              <code>{{ endpoint.path }}</code>
+            </li>
+          }
+        </ul>
+      }
+    </header>
+  `,
+  styles: `
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0;
+      font: var(--mat-sys-headline-medium);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--mat-sys-on-surface-variant);
+      max-width: 62ch;
+    }
+    .endpoints {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 4px;
+      border-radius: 8px;
+      background: var(--mat-sys-surface-container);
+      font-size: 0.8rem;
+    }
+  `,
+})
+export class PageHeader {
+  readonly heading = input.required<string>();
+  readonly subtitle = input<string>('');
+  /** E.g. `GET /api/flights/search`. */
+  readonly endpoints = input<string[]>([]);
+
+  protected readonly parsedEndpoints = computed(() =>
+    this.endpoints().map((e) => {
+      const [method, path] = e.split(' ');
+      return { method, path };
+    }),
+  );
+}
+
+/** An API error as the user sees it: heading, detail and the message of each invalid field. */
+@Component({
+  selector: 'app-problem-alert',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MatIconModule, MatButtonModule, StatusBadge],
+  template: `
+    <div class="alert" role="alert" [attr.data-status]="error().status">
+      <mat-icon class="icon">{{ error().status === 0 ? 'cloud_off' : 'error' }}</mat-icon>
+      <div class="body">
+        <div class="title">
+          <strong>{{ error().heading }}</strong>
+          <app-status-badge [status]="error().status" />
+        </div>
+        <p>{{ error().message }}</p>
+        @if (fields().length) {
+          <ul>
+            @for (field of fields(); track field.name) {
+              <li>
+                <code>{{ field.name }}</code>: {{ field.message }}
+              </li>
+            }
+          </ul>
+        }
+      </div>
+      @if (retryable()) {
+        <button mat-button (click)="retry.emit()">Reintentar</button>
+      }
+    </div>
+  `,
+  styles: `
+    .alert {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--mat-sys-error-container);
+      color: var(--mat-sys-on-error-container);
+    }
+    .alert[data-status='409'] {
+      background: #fff4e5;
+      color: #7a4100;
+    }
+    .icon {
+      flex-shrink: 0;
+    }
+    .body {
+      flex: 1;
+      min-width: 0;
+    }
+    .title {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    p {
+      margin: 4px 0 0;
+    }
+    ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+    }
+    code {
+      font-family: var(--app-mono);
+      font-size: 0.85em;
+    }
+  `,
+})
+export class ProblemAlert {
+  readonly error = input.required<ApiError>();
+  readonly retryable = input(false);
+  readonly retry = output<void>();
+
+  protected readonly fields = computed(() =>
+    Object.entries(this.error().fieldErrors).map(([name, message]) => ({ name, message })),
+  );
+}
+
+/** Placeholder for "no results" and "nothing searched yet". */
+@Component({
+  selector: 'app-empty-state',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MatIconModule],
+  template: `
+    <div class="empty">
+      <mat-icon>{{ icon() }}</mat-icon>
+      <h2>{{ heading() }}</h2>
+      <p>{{ message() }}</p>
+      <ng-content />
+    </div>
+  `,
+  styles: `
+    .empty {
+      display: grid;
+      justify-items: center;
+      gap: 6px;
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--mat-sys-on-surface-variant);
+      border: 1px dashed var(--mat-sys-outline-variant);
+      border-radius: 16px;
+    }
+    mat-icon {
+      width: 40px;
+      height: 40px;
+      font-size: 40px;
+      color: var(--mat-sys-primary);
+    }
+    h2 {
+      margin: 6px 0 0;
+      font: var(--mat-sys-title-medium);
+      color: var(--mat-sys-on-surface);
+    }
+    p {
+      margin: 0;
+      max-width: 48ch;
+    }
+  `,
+})
+export class EmptyState {
+  readonly icon = input('travel_explore');
+  readonly heading = input.required<string>();
+  readonly message = input('');
+}
+
+@Pipe({ name: 'duration' })
+export class DurationPipe implements PipeTransform {
+  transform(minutes: number | null | undefined): string {
+    return minutes == null ? '' : formatDuration(minutes);
+  }
+}
+
+/** Pretty-printed JSON with simple syntax colouring (the input is escaped first). */
+@Pipe({ name: 'jsonHighlight' })
+export class JsonHighlightPipe implements PipeTransform {
+  transform(value: unknown): string {
+    if (value === undefined || value === null || value === '')
+      return '<span class="j-null">(sin cuerpo)</span>';
+    const text = typeof value === 'string' ? tryPretty(value) : JSON.stringify(value, null, 2);
+    return escapeHtml(text).replace(
+      /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g,
+      (match, str: string | undefined, colon: string | undefined, keyword: string | undefined) => {
+        if (str)
+          return colon
+            ? `<span class="j-key">${str}</span>${colon}`
+            : `<span class="j-str">${str}</span>`;
+        if (keyword)
+          return `<span class="j-${keyword === 'null' ? 'null' : 'bool'}">${match}</span>`;
+        return `<span class="j-num">${match}</span>`;
+      },
+    );
+  }
+}
+
+function tryPretty(text: string): string {
+  try {
+    return JSON.stringify(JSON.parse(text), null, 2);
+  } catch {
+    return text;
+  }
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}

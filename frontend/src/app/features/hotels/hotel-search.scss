@@ -1,0 +1,154 @@
+.dates {
+  grid-column: span 2;
+}
+
+.progress {
+  margin-top: 16px;
+  border-radius: 4px;
+}
+
+.feedback {
+  margin-top: 24px;
+}
+
+.stale {
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+
+.hotel {
+  display: grid;
+  grid-template-columns: 148px 1fr 200px;
+  gap: 20px;
+  align-items: stretch;
+  padding: 14px;
+  transition:
+    box-shadow 0.15s,
+    border-color 0.15s;
+
+  &:hover {
+    border-color: var(--mat-sys-primary);
+    box-shadow: 0 4px 18px rgb(15 23 42 / 8%);
+  }
+}
+
+.cover {
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  border-radius: 12px;
+  color: rgb(255 255 255 / 85%);
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+
+  mat-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 40px;
+  }
+
+  &[data-hue='1'] {
+    background: linear-gradient(135deg, #14b8a6, #0f766e);
+  }
+
+  &[data-hue='2'] {
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+  }
+
+  &[data-hue='3'] {
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  }
+
+  &[data-hue='4'] {
+    background: linear-gradient(135deg, #ec4899, #be185d);
+  }
+}
+
+.info {
+  padding: 4px 0;
+
+  h3 {
+    margin: 2px 0;
+    font: var(--mat-sys-title-medium);
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0 0 10px;
+    font-size: 0.85rem;
+  }
+}
+
+.stars {
+  display: flex;
+  color: #f59e0b;
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    font-variation-settings: 'FILL' 1;
+  }
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.rating {
+  padding: 3px 8px;
+  border-radius: 8px 8px 8px 2px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+}
+
+.rating-text {
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-right: 6px;
+}
+
+.price {
+  display: grid;
+  justify-items: end;
+  align-content: center;
+  gap: 2px;
+  padding-right: 6px;
+  text-align: right;
+
+  .amount {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .small {
+    font-size: 0.78rem;
+  }
+
+  button {
+    margin-top: 8px;
+  }
+}
+
+@media (max-width: 959.98px) {
+  .hotel {
+    grid-template-columns: 110px 1fr;
+  }
+
+  .price {
+    grid-column: 1 / -1;
+    justify-items: stretch;
+    text-align: left;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .dates {
+    grid-column: 1 / -1;
+  }
+}

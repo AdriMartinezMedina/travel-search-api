@@ -1,0 +1,246 @@
+import { Clipboard } from '@angular/cdk/clipboard';
+import { HttpClient, HttpErrorResponse, HttpResponse } from '@angular/common/http';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { FormControl, FormRecord, ReactiveFormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSelectModule } from '@angular/material/select';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
+
+import { environment } from '../../../environments/environment';
+import { TravelApi } from '../../core/api/travel-api';
+import { BookingHistory } from '../../core/state/booking-history';
+import { JsonHighlightPipe, MethodBadge, PageHeader, StatusBadge } from '../../shared/ui';
+import { EndpointDef, ENDPOINTS, Scenario, SCENARIOS } from './endpoints';
+
+interface ExplorerResponse {
+  status: number;
+  statusText: string;
+  durationMs: number;
+  sizeBytes: number;
+  headers: { name: string; value: string }[];
+  body: string;
+}
+
+/** Interactive console: pick an endpoint, fill its parameters, send the request and inspect the response. */
+@Component({
+  selector: 'app-explorer',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatMenuModule,
+    MatProgressBarModule,
+    MatSelectModule,
+    MatTabsModule,
+    MatTooltipModule,
+    PageHeader,
+    MethodBadge,
+    StatusBadge,
+    JsonHighlightPipe,
+  ],
+  templateUrl: './explorer.html',
+  styleUrl: './explorer.scss',
+})
+export class ExplorerPage implements OnInit {
+  private readonly http = inject(HttpClient);
+  private readonly api = inject(TravelApi);
+  private readonly history = inject(BookingHistory);
+  private readonly clipboard = inject(Clipboard);
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private requestSubscription?: Subscription;
+
+  protected readonly groups = groupBy(ENDPOINTS, (e) => e.group);
+  protected readonly scenarios = SCENARIOS;
+
+  protected readonly selected = signal<EndpointDef>(ENDPOINTS[0]);
+  protected params = new FormRecord<FormControl<string>>({});
+  protected readonly body = new FormControl('', { nonNullable: true });
+  /** Bumped on every form change, so computed values that read the forms are refreshed. */
+  private readonly formVersion = signal(0);
+
+  protected readonly sending = signal(false);
+  protected readonly response = signal<ExplorerResponse | null>(null);
+  protected readonly bodyError = signal<string | null>(null);
+  protected readonly createdReference = computed(() => {
+    const response = this.response();
+    if (!response || response.status !== 201) return null;
+    try {
+      return (JSON.parse(response.body) as { reference?: string }).reference ?? null;
+    } catch {
+      return null;
+    }
+  });
+
+  protected readonly requestUrl = computed(() => {
+    this.formVersion();
+    return this.buildUrl(this.selected(), this.params.getRawValue());
+  });
+
+  protected readonly curl = computed(() => {
+    this.formVersion();
+    const endpoint = this.selected();
+    const url = `${environment.apiPublicUrl}${this.requestUrl()}`;
+    const parts = [`curl -i -X ${endpoint.method} '${url}'`];
+    if (endpoint.body) {
+      parts.push(`-H 'Content-Type: application/json'`);
+      parts.push(`-d '${compactJson(this.body.value).replace(/'/g, `'\\''`)}'`);
+    }
+    return parts.join(' \\\n  ');
+  });
+
+  ngOnInit(): void {
+    this.body.valueChanges.subscribe(() => this.formVersion.update((v) => v + 1));
+    const op = this.route.snapshot.queryParamMap.get('op');
+    this.select(ENDPOINTS.find((e) => e.id === op) ?? ENDPOINTS[0], false);
+  }
+
+  protected select(endpoint: EndpointDef, updateUrl = true): void {
+    this.requestSubscription?.unsubscribe();
+    this.sending.set(false);
+    this.selected.set(endpoint);
+    this.response.set(null);
+    this.bodyError.set(null);
+
+    const lastReference = this.history.items()[0]?.reference ?? 'TS-XXXXXX';
+    const controls: Record<string, FormControl<string>> = {};
+    for (const param of endpoint.params) {
+      const example = param.name === 'reference' ? lastReference : (param.example?.() ?? '');
+      controls[param.name] = new FormControl(example, { nonNullable: true });
+    }
+    this.params = new FormRecord(controls);
+    this.params.valueChanges.subscribe(() => this.formVersion.update((v) => v + 1));
+    this.body.setValue(endpoint.body ? JSON.stringify(endpoint.body(), null, 2) : '');
+    this.formVersion.update((v) => v + 1);
+
+    if (updateUrl) {
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { op: endpoint.id },
+        replaceUrl: true,
+      });
+    }
+  }
+
+  protected loadScenario(scenario: Scenario): void {
+    const endpoint = ENDPOINTS.find((e) => e.id === scenario.endpoint)!;
+    this.select(endpoint);
+    if (scenario.values) this.params.patchValue(scenario.values);
+    if (scenario.body) this.body.setValue(JSON.stringify(scenario.body(), null, 2));
+  }
+
+  protected reset(): void {
+    this.select(this.selected(), false);
+  }
+
+  protected send(): void {
+    const endpoint = this.selected();
+    let body: unknown = null;
+    if (endpoint.body) {
+      try {
+        body = JSON.parse(this.body.value || 'null');
+        this.bodyError.set(null);
+      } catch (error) {
+        this.bodyError.set(`El cuerpo no es JSON válido: ${(error as Error).message}`);
+        return;
+      }
+    }
+
+    this.requestSubscription?.unsubscribe();
+    this.sending.set(true);
+    const startedAt = performance.now();
+    this.requestSubscription = this.http
+      .request(endpoint.method, this.api.url(this.requestUrl()), {
+        body,
+        observe: 'response',
+        responseType: 'text',
+      })
+      .subscribe({
+        next: (res) => this.show(res, performance.now() - startedAt),
+        error: (err: HttpErrorResponse) => this.show(err, performance.now() - startedAt),
+      });
+  }
+
+  protected copy(text: string, what: string): void {
+    this.clipboard.copy(text);
+    this.snackBar.open(`${what} copiado`, undefined, { duration: 2000 });
+  }
+
+  protected isRequired(name: string): boolean {
+    return !!this.selected().params.find((p) => p.name === name)?.required;
+  }
+
+  private show(res: HttpResponse<string> | HttpErrorResponse, durationMs: number): void {
+    const text =
+      res instanceof HttpResponse
+        ? (res.body ?? '')
+        : typeof res.error === 'string'
+          ? res.error
+          : '';
+    this.response.set({
+      status: res.status,
+      statusText: res.statusText,
+      durationMs: Math.round(durationMs),
+      sizeBytes: new TextEncoder().encode(text).length,
+      headers: res.headers.keys().map((name) => ({ name, value: res.headers.get(name) ?? '' })),
+      body: text,
+    });
+    this.sending.set(false);
+  }
+
+  private buildUrl(endpoint: EndpointDef, values: Record<string, string>): string {
+    let path = endpoint.path;
+    const query = new URLSearchParams();
+    for (const param of endpoint.params) {
+      const value = (values[param.name] ?? '').trim();
+      if (param.in === 'path') {
+        path = path.replace(`{${param.name}}`, encodeURIComponent(value) || `{${param.name}}`);
+      } else if (value) {
+        query.set(param.name, value);
+      }
+    }
+    const qs = query.toString();
+    return qs ? `${path}?${qs}` : path;
+  }
+}
+
+function groupBy<T, K extends string>(
+  items: readonly T[],
+  key: (item: T) => K,
+): { name: K; items: T[] }[] {
+  const groups = new Map<K, T[]>();
+  for (const item of items) {
+    const k = key(item);
+    groups.set(k, [...(groups.get(k) ?? []), item]);
+  }
+  return [...groups].map(([name, list]) => ({ name, items: list }));
+}
+
+function compactJson(text: string): string {
+  try {
+    return JSON.stringify(JSON.parse(text));
+  } catch {
+    return text;
+  }
+}

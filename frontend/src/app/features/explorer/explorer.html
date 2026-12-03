@@ -1,0 +1,195 @@
+<app-page-header
+  heading="Explorador del API"
+  subtitle="Lanza cualquier petición contra el API y mira la respuesta tal cual: estado, cabeceras, tiempo y cuerpo. Incluye escenarios de error ya preparados."
+/>
+
+<div class="layout">
+  <nav class="panel endpoint-list" aria-label="Endpoints">
+    @for (group of groups; track group.name) {
+      <p class="group">{{ group.name }}</p>
+      @for (endpoint of group.items; track endpoint.id) {
+        <button
+          type="button"
+          class="endpoint"
+          [class.active]="endpoint.id === selected().id"
+          [attr.aria-current]="endpoint.id === selected().id"
+          (click)="select(endpoint)"
+        >
+          <app-method-badge [method]="endpoint.method" />
+          <span class="path mono">{{ endpoint.path }}</span>
+        </button>
+      }
+    }
+
+    <div class="scenarios">
+      <button mat-stroked-button [matMenuTriggerFor]="scenarioMenu" class="scenario-button">
+        <mat-icon>science</mat-icon>
+        Escenarios de error
+      </button>
+      <mat-menu #scenarioMenu="matMenu" xPosition="after">
+        @for (scenario of scenarios; track scenario.label) {
+          <button mat-menu-item (click)="loadScenario(scenario)">
+            <app-status-badge [status]="scenario.expected" />
+            <span class="scenario-label">{{ scenario.label }}</span>
+          </button>
+        }
+      </mat-menu>
+    </div>
+  </nav>
+
+  <div class="workspace">
+    <section class="panel request" aria-labelledby="request-title">
+      <div class="request-head">
+        <div>
+          <h2 id="request-title">{{ selected().summary }}</h2>
+          <p class="muted">{{ selected().description }}</p>
+        </div>
+        <button mat-button (click)="reset()" matTooltip="Volver a los valores de ejemplo">
+          <mat-icon>restart_alt</mat-icon>
+          Ejemplo
+        </button>
+      </div>
+
+      <div class="url-bar">
+        <app-method-badge [method]="selected().method" />
+        <code class="url">{{ requestUrl() }}</code>
+        <button mat-flat-button type="button" (click)="send()" [disabled]="sending()">
+          <mat-icon>send</mat-icon>
+          Enviar
+        </button>
+      </div>
+
+      @if (selected().params.length) {
+        <h3>Parámetros</h3>
+        <div class="params" [formGroup]="params">
+          @for (param of selected().params; track param.name) {
+            <mat-form-field>
+              <mat-label>
+                {{ param.name }}
+                @if (param.required) {
+                  *
+                }
+              </mat-label>
+              @if (param.type === 'enum') {
+                <mat-select [formControlName]="param.name">
+                  <mat-option value="">(por defecto)</mat-option>
+                  @for (option of param.options; track option) {
+                    <mat-option [value]="option">{{ option }}</mat-option>
+                  }
+                </mat-select>
+              } @else {
+                <input
+                  matInput
+                  [formControlName]="param.name"
+                  [placeholder]="param.type === 'date' ? 'yyyy-MM-dd' : ''"
+                  class="mono"
+                  autocomplete="off"
+                />
+              }
+              <mat-hint>
+                <span class="param-meta">{{ param.in }} · {{ param.type }}</span> —
+                {{ param.description }}
+              </mat-hint>
+            </mat-form-field>
+          }
+        </div>
+      }
+
+      @if (selected().body) {
+        <h3>Cuerpo (JSON)</h3>
+        <mat-form-field class="body-field">
+          <textarea
+            matInput
+            [formControl]="body"
+            rows="9"
+            class="mono"
+            spellcheck="false"
+            aria-label="Cuerpo de la petición en JSON"
+          ></textarea>
+          @if (bodyError()) {
+            <mat-hint class="body-error">{{ bodyError() }}</mat-hint>
+          }
+        </mat-form-field>
+      }
+
+      <h3>Respuestas posibles</h3>
+      <ul class="responses">
+        @for (r of selected().responses; track r.status) {
+          <li><app-status-badge [status]="r.status" /> {{ r.description }}</li>
+        }
+      </ul>
+    </section>
+
+    <section class="panel response" aria-labelledby="response-title" aria-live="polite">
+      <div class="response-head">
+        <h2 id="response-title">Respuesta</h2>
+        @if (response(); as r) {
+          <div class="response-meta">
+            <app-status-badge [status]="r.status" />
+            <span class="chip"><mat-icon>timer</mat-icon>{{ r.durationMs }} ms</span>
+            <span class="chip"><mat-icon>data_usage</mat-icon>{{ r.sizeBytes }} B</span>
+          </div>
+        }
+      </div>
+
+      @if (sending()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Enviando petición" />
+      }
+
+      @if (response(); as r) {
+        @if (createdReference(); as ref) {
+          <div class="created">
+            <mat-icon>check_circle</mat-icon>
+            <span
+              >Reserva creada: <strong class="mono">{{ ref }}</strong></span
+            >
+            <a mat-button [routerLink]="['/bookings', ref]">Abrir en Reservas</a>
+          </div>
+        }
+        <mat-tab-group animationDuration="0ms" mat-stretch-tabs="false">
+          <mat-tab label="Cuerpo">
+            <div class="tab-body">
+              <div class="tab-actions">
+                <button mat-button (click)="copy(r.body, 'Cuerpo')">
+                  <mat-icon>content_copy</mat-icon> Copiar
+                </button>
+              </div>
+              <pre class="code-block" [innerHTML]="r.body | jsonHighlight"></pre>
+            </div>
+          </mat-tab>
+          <mat-tab [label]="'Cabeceras (' + r.headers.length + ')'">
+            <div class="tab-body">
+              @if (r.headers.length) {
+                <table class="headers">
+                  @for (h of r.headers; track h.name) {
+                    <tr>
+                      <th class="mono">{{ h.name }}</th>
+                      <td class="mono">{{ h.value }}</td>
+                    </tr>
+                  }
+                </table>
+              } @else {
+                <p class="muted">Sin cabeceras visibles para el navegador.</p>
+              }
+            </div>
+          </mat-tab>
+        </mat-tab-group>
+      } @else if (!sending()) {
+        <div class="placeholder">
+          <mat-icon>bolt</mat-icon>
+          <p>Pulsa <strong>Enviar</strong> para lanzar la petición.</p>
+        </div>
+      }
+
+      <div class="curl">
+        <div class="curl-head">
+          <h3>cURL</h3>
+          <button mat-button (click)="copy(curl(), 'Comando')">
+            <mat-icon>content_copy</mat-icon> Copiar
+          </button>
+        </div>
+        <pre class="code-block">{{ curl() }}</pre>
+      </div>
+    </section>
+  </div>
+</div>

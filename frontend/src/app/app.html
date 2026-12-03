@@ -1,0 +1,142 @@
+<a class="skip-link" href="#main">Saltar al contenido</a>
+
+<mat-sidenav-container class="shell">
+  <mat-sidenav
+    #drawer
+    class="sidenav"
+    [mode]="isHandset() ? 'over' : 'side'"
+    [opened]="!isHandset()"
+    [attr.role]="isHandset() ? 'dialog' : 'navigation'"
+  >
+    <a class="brand" routerLink="/" (click)="isHandset() && drawer.close()">
+      <span class="logo" aria-hidden="true"><mat-icon>travel_explore</mat-icon></span>
+      <span>
+        <strong>Travel Search</strong>
+        <small>Console</small>
+      </span>
+    </a>
+
+    <nav aria-label="Navegación principal">
+      <p class="section">Producto</p>
+      <mat-nav-list>
+        @for (item of product; track item.path) {
+          <a
+            mat-list-item
+            [routerLink]="item.path"
+            routerLinkActive
+            #rla="routerLinkActive"
+            [routerLinkActiveOptions]="{ exact: !!item.exact }"
+            [activated]="rla.isActive"
+            (click)="isHandset() && drawer.close()"
+          >
+            <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+            <span matListItemTitle>{{ item.label }}</span>
+          </a>
+        }
+      </mat-nav-list>
+
+      <p class="section">Desarrolladores</p>
+      <mat-nav-list>
+        @for (item of developer; track item.path) {
+          <a
+            mat-list-item
+            [routerLink]="item.path"
+            routerLinkActive
+            #rla="routerLinkActive"
+            [activated]="rla.isActive"
+            (click)="isHandset() && drawer.close()"
+          >
+            <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+            <span matListItemTitle>{{ item.label }}</span>
+            @if (item.path === '/activity' && log.count()) {
+              <span matListItemMeta class="count" [class.has-errors]="log.errorCount() > 0">{{
+                log.count()
+              }}</span>
+            }
+          </a>
+        }
+        <a mat-list-item [href]="apiPublicUrl + '/swagger-ui.html'" target="_blank" rel="noopener">
+          <mat-icon matListItemIcon>menu_book</mat-icon>
+          <span matListItemTitle>Swagger UI</span>
+          <mat-icon matListItemMeta class="external">open_in_new</mat-icon>
+        </a>
+      </mat-nav-list>
+    </nav>
+
+    <div class="sidenav-footer">
+      <button
+        type="button"
+        class="health"
+        [attr.data-state]="health.state()"
+        (click)="health.check()"
+        [matTooltip]="
+          health.checkedAt()
+            ? 'Comprobado a las ' +
+              (health.checkedAt() | date: 'HH:mm:ss') +
+              '. Pulsa para volver a comprobar.'
+            : 'Pulsa para comprobar'
+        "
+      >
+        <span class="dot" aria-hidden="true"></span>
+        <span class="health-text">
+          <strong>{{ healthLabel() }}</strong>
+          <small>
+            @if (health.state() === 'up' && health.latencyMs() !== null) {
+              /actuator/health · {{ health.latencyMs() }} ms
+            } @else if (health.state() === 'waking') {
+              La demo tarda unos segundos en despertar
+            } @else {
+              /actuator/health
+            }
+          </small>
+        </span>
+      </button>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="content">
+    <mat-toolbar class="topbar">
+      @if (isHandset()) {
+        <button mat-icon-button (click)="drawer.toggle()" aria-label="Abrir menú">
+          <mat-icon>menu</mat-icon>
+        </button>
+        <span class="topbar-title">Travel Search</span>
+      }
+      <span class="spacer"></span>
+      <a
+        mat-icon-button
+        [href]="apiPublicUrl + '/v3/api-docs'"
+        target="_blank"
+        rel="noopener"
+        matTooltip="Contrato OpenAPI (JSON)"
+        aria-label="Contrato OpenAPI"
+      >
+        <mat-icon>data_object</mat-icon>
+      </a>
+      <a
+        mat-icon-button
+        href="https://github.com/AdriMartinezMedina/travel-search-api"
+        target="_blank"
+        rel="noopener"
+        matTooltip="Código en GitHub"
+        aria-label="Código en GitHub"
+      >
+        <mat-icon>code</mat-icon>
+      </a>
+      <button
+        mat-icon-button
+        (click)="theme.toggle()"
+        [matTooltip]="theme.mode() === 'dark' ? 'Tema claro' : 'Tema oscuro'"
+        [attr.aria-label]="
+          theme.mode() === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'
+        "
+      >
+        <mat-icon>{{ theme.mode() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
+    </mat-toolbar>
+
+    <main id="main" class="main" tabindex="-1">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>
