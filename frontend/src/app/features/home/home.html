@@ -1,14 +1,14 @@
 <section class="hero">
   <div class="hero-text">
     <span class="eyebrow">Travel Search API · Consola web</span>
-    <h1>Busca, reserva y prueba el API de viajes desde un solo sitio</h1>
+    <h1>Busca, reserva y prueba el API de viajes desde un solo sitio.</h1>
     <p>
-      Una interfaz para el API REST de vuelos y hoteles hecho con Java 21 y Spring Boot 4: usa el
-      producto como lo haría un cliente o baja al detalle de cada petición.
+      Una interfaz para el API REST de vuelos y hoteles hecho con Java 21 y Spring Boot 4: úsalo
+      como lo haría un cliente o baja al detalle de cada petición.
     </p>
     <div class="hero-actions">
       <a mat-flat-button routerLink="/flights"
-        ><mat-icon>flight_takeoff</mat-icon> Empezar a buscar</a
+        >Empezar a buscar <mat-icon iconPositionEnd>arrow_forward</mat-icon></a
       >
       <a mat-stroked-button routerLink="/explorer"
         ><mat-icon>terminal</mat-icon> Abrir el Explorador</a
@@ -16,43 +16,76 @@
     </div>
   </div>
 
-  <aside class="status-card" [attr.data-state]="health.state()" aria-live="polite">
-    <div class="status-head">
-      <span class="dot" aria-hidden="true"></span>
-      <strong>
-        @switch (health.state()) {
-          @case ('up') {
-            API operativo
-          }
-          @case ('waking') {
-            Arrancando el API…
-          }
-          @case ('down') {
-            API no disponible
-          }
-          @default {
-            Comprobando…
-          }
-        }
-      </strong>
+  <figure class="ticket" [attr.data-state]="health.state()">
+    <div class="ticket-head">
+      <figcaption>Red de rutas de la demo</figcaption>
+      <span class="mono">{{ routes.length }} rutas · {{ airports.length }} aeropuertos</span>
     </div>
-    <dl>
+    <svg
+      class="map"
+      viewBox="0 0 470 370"
+      role="img"
+      aria-label="Mapa de rutas: Palma conecta con Madrid, Barcelona, Valencia, Málaga, Londres y París; Madrid con Barcelona, Málaga y Londres; Barcelona con París"
+    >
+      <defs>
+        <pattern id="map-dots" width="14" height="14" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="1" fill="#1f2b3d" />
+        </pattern>
+      </defs>
+      <rect width="470" height="370" fill="url(#map-dots)" />
+      <g fill="none" stroke-width="1.4" stroke-linecap="round">
+        @for (r of routes; track r.d) {
+          <path class="route" [attr.d]="r.d" [class.hub]="r.hub" />
+        }
+      </g>
+      @for (a of airports; track a.code) {
+        <g class="airport" [class.hub]="a.code === 'PMI'">
+          @if (a.code === 'PMI') {
+            <circle [attr.cx]="a.x" [attr.cy]="a.y" r="11" class="ring" />
+          }
+          <circle [attr.cx]="a.x" [attr.cy]="a.y" [attr.r]="a.code === 'PMI' ? 5 : 4" />
+          <text [attr.x]="a.labelX" [attr.y]="a.labelY">{{ a.code }}</text>
+        </g>
+      }
+    </svg>
+    <dl class="stub" aria-live="polite">
       <div>
-        <dt>Health</dt>
-        <dd class="mono">/actuator/health</dd>
+        <dt>Estado</dt>
+        <dd>
+          <span class="dot" aria-hidden="true"></span>
+          @switch (health.state()) {
+            @case ('up') {
+              Operativo
+            }
+            @case ('waking') {
+              Arrancando…
+            }
+            @case ('down') {
+              No disponible
+            }
+            @default {
+              Comprobando…
+            }
+          }
+        </dd>
       </div>
       <div>
         <dt>Latencia</dt>
         <dd class="mono">{{ health.latencyMs() !== null ? health.latencyMs() + ' ms' : '—' }}</dd>
       </div>
       <div>
-        <dt>Servidor</dt>
-        <dd class="mono">{{ apiPublicUrl.replace('https://', '') }}</dd>
-      </div>
-      <div>
         <dt>Reservas aquí</dt>
         <dd class="mono">{{ history.items().length }}</dd>
       </div>
+      <button
+        mat-icon-button
+        type="button"
+        class="recheck"
+        (click)="health.check()"
+        aria-label="Volver a comprobar el API"
+      >
+        <mat-icon>refresh</mat-icon>
+      </button>
     </dl>
     @if (health.state() === 'waking') {
       <p class="hint">
@@ -64,27 +97,66 @@
         <code>npm run start:demo</code> para apuntar a la demo.
       </p>
     }
-    <button mat-button (click)="health.check()"><mat-icon>refresh</mat-icon> Comprobar</button>
-  </aside>
+  </figure>
 </section>
 
-<section class="actions" aria-label="Accesos rápidos">
-  @for (action of actions; track action.link) {
-    <a class="panel action" [routerLink]="action.link">
-      <span class="action-icon" aria-hidden="true"
-        ><mat-icon>{{ action.icon }}</mat-icon></span
-      >
-      <h2>{{ action.title }}</h2>
-      <p>{{ action.text }}</p>
-      <span class="go">Abrir <mat-icon>arrow_forward</mat-icon></span>
-    </a>
-  }
+<form
+  class="panel quick-search"
+  [formGroup]="quick"
+  (ngSubmit)="searchFlights()"
+  aria-label="Búsqueda rápida de vuelos"
+>
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>Origen</mat-label>
+    <mat-select formControlName="origin">
+      @for (a of catalog; track a.code) {
+        <mat-option [value]="a.code">{{ a.code }} · {{ a.city }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>Destino</mat-label>
+    <mat-select formControlName="destination">
+      @for (a of destinations(); track a.code) {
+        <mat-option [value]="a.code">{{ a.code }} · {{ a.city }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>Fecha</mat-label>
+    <input matInput [matDatepicker]="picker" formControlName="date" [min]="minDate" />
+    <mat-datepicker-toggle matIconSuffix [for]="picker" />
+    <mat-datepicker #picker />
+  </mat-form-field>
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>Pasajeros</mat-label>
+    <input matInput type="number" min="1" max="9" formControlName="passengers" />
+  </mat-form-field>
+  <button mat-flat-button class="ink" type="submit" [disabled]="quick.invalid">
+    <mat-icon>search</mat-icon> Buscar vuelos
+  </button>
+</form>
+
+<section class="block" aria-labelledby="actions-title">
+  <h2 id="actions-title">Qué puedes hacer</h2>
+  <div class="actions">
+    @for (action of actions; track action.link) {
+      <a class="panel action" [routerLink]="action.link">
+        <span class="action-icon" [attr.data-tone]="action.tone" aria-hidden="true"
+          ><mat-icon>{{ action.icon }}</mat-icon></span
+        >
+        <h3>{{ action.title }}</h3>
+        <p>{{ action.text }}</p>
+        <span class="go">Abrir <mat-icon>arrow_forward</mat-icon></span>
+      </a>
+    }
+  </div>
 </section>
 
 <div class="columns">
   <section class="panel" aria-labelledby="endpoints-title">
     <div class="section-head">
-      <h2 id="endpoints-title">Endpoints</h2>
+      <h2 id="endpoints-title">Los {{ endpoints.length }} endpoints de negocio</h2>
       <a mat-button [href]="apiPublicUrl + '/swagger-ui.html'" target="_blank" rel="noopener">
         Swagger UI <mat-icon iconPositionEnd>open_in_new</mat-icon>
       </a>

@@ -5,13 +5,13 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { map } from 'rxjs';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 
+import { version } from '../../package.json';
 import { environment } from '../environments/environment';
 import { ApiLogStore } from './core/http/api-log.store';
 import { ApiHealth } from './core/state/api-health';
@@ -34,7 +34,6 @@ interface NavItem {
     DatePipe,
     MatSidenavModule,
     MatToolbarModule,
-    MatListModule,
     MatIconModule,
     MatButtonModule,
     MatTooltipModule,
@@ -48,6 +47,17 @@ export class App implements OnInit {
   protected readonly log = inject(ApiLogStore);
   protected readonly theme = inject(Theme);
   protected readonly apiPublicUrl = environment.apiPublicUrl;
+  protected readonly apiHost = environment.apiPublicUrl.replace(/^https?:\/\//, '');
+  protected readonly version = version;
+
+  private readonly router = inject(Router);
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
 
   protected readonly isHandset = toSignal(
     inject(BreakpointObserver)
@@ -57,7 +67,7 @@ export class App implements OnInit {
   );
 
   protected readonly product: NavItem[] = [
-    { path: '/', label: 'Inicio', icon: 'space_dashboard', exact: true },
+    { path: '/', label: 'Inicio', icon: 'home', exact: true },
     { path: '/flights', label: 'Vuelos', icon: 'flight' },
     { path: '/hotels', label: 'Hoteles', icon: 'hotel' },
     { path: '/bookings', label: 'Reservas', icon: 'confirmation_number' },
@@ -67,6 +77,15 @@ export class App implements OnInit {
     { path: '/explorer', label: 'Explorador del API', icon: 'terminal' },
     { path: '/activity', label: 'Actividad', icon: 'monitor_heart' },
   ];
+
+  /** Breadcrumb of the top bar: menu group and page. */
+  protected readonly section = computed(() => {
+    const path = this.url().split(/[?#]/)[0];
+    const developer = this.developer.find((item) => path.startsWith(item.path));
+    if (developer) return { group: 'Desarrolladores', label: developer.label };
+    const product = this.product.find((item) => item.path !== '/' && path.startsWith(item.path));
+    return { group: 'Consola web', label: product?.label ?? 'Inicio' };
+  });
 
   protected readonly healthLabel = computed(() => {
     switch (this.health.state()) {
