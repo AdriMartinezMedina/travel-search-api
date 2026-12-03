@@ -16,7 +16,7 @@ class OpenApiConfig {
 	OpenAPI travelSearchOpenApi() {
 		return new OpenAPI().info(new Info()
 			.title("Travel Search API")
-			.version("1.2.0")
+			.version("1.3.0")
 			.description("""
 					Search and book flights and hotels.
 
