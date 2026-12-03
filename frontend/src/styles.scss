@@ -52,6 +52,11 @@ html {
       outlined-label-text-weight: 600,
     )
   );
+  @include mat.button-toggle-overrides(
+    (
+      selected-state-background-color: light-dark(#e8eefc, #2a3850),
+    )
+  );
   @include mat.form-field-overrides(
     (
       outlined-container-shape: 10px,
