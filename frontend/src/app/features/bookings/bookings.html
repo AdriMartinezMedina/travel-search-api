@@ -44,7 +44,9 @@
                 [routerLink]="['/bookings', item.reference]"
                 [class.active]="item.reference === reference()?.toUpperCase()"
               >
-                <mat-icon class="type">{{ item.type === 'FLIGHT' ? 'flight' : 'hotel' }}</mat-icon>
+                <span class="type" [attr.data-type]="item.type" aria-hidden="true"
+                  ><mat-icon>{{ item.type === 'FLIGHT' ? 'flight' : 'hotel' }}</mat-icon></span
+                >
                 <span class="text">
                   <span class="ref mono">{{ item.reference }}</span>
                   <span class="label">{{ item.label }}</span>
@@ -112,104 +114,98 @@
           </span>
         </header>
 
-        @if (b.flight; as f) {
-          <div class="trip">
-            <div class="point">
-              <span class="code">{{ f.origin }}</span>
-              <span class="time">{{ f.departureTime | date: 'HH:mm' }}</span>
-              <span class="muted small">{{ f.departureTime | date: 'EEE d MMM y' }}</span>
-            </div>
-            <div class="track">
-              <span class="muted small">{{ flightDuration() | duration }}</span>
-              <span class="line" aria-hidden="true"><mat-icon>flight</mat-icon></span>
-              <span class="muted small">{{ f.airline }} · {{ f.flightNumber }}</span>
-            </div>
-            <div class="point">
-              <span class="code">{{ f.destination }}</span>
-              <span class="time">{{ f.arrivalTime | date: 'HH:mm' }}</span>
-              <span class="muted small">{{ f.arrivalTime | date: 'EEE d MMM y' }}</span>
-            </div>
-          </div>
-          <dl class="facts">
-            <div>
-              <dt>Plazas</dt>
-              <dd>{{ f.seats }}</dd>
-            </div>
-            <div>
-              <dt>Vuelo</dt>
-              <dd>#{{ f.id }}</dd>
-            </div>
-          </dl>
-        }
-
-        @if (b.hotel; as h) {
-          <div class="stay">
-            <h3>{{ h.name }}</h3>
-            <p class="muted"><mat-icon inline>location_on</mat-icon> {{ h.city }}</p>
-          </div>
-          <dl class="facts">
-            <div>
-              <dt>Entrada</dt>
-              <dd>{{ h.checkIn | date: 'EEE d MMM y' }}</dd>
-            </div>
-            <div>
-              <dt>Salida</dt>
-              <dd>{{ h.checkOut | date: 'EEE d MMM y' }}</dd>
-            </div>
-            <div>
-              <dt>Noches</dt>
-              <dd>{{ h.nights }}</dd>
-            </div>
-            <div>
-              <dt>Habitaciones</dt>
-              <dd>{{ h.rooms }}</dd>
-            </div>
-          </dl>
-        }
-
-        <div class="divider" aria-hidden="true"></div>
-
-        <dl class="facts">
-          <div>
-            <dt>Titular</dt>
-            <dd>{{ b.holderName }}</dd>
-          </div>
-          <div>
-            <dt>Email</dt>
-            <dd>{{ b.email }}</dd>
-          </div>
-          <div>
-            <dt>Creada</dt>
-            <dd>{{ b.createdAt | date: 'd MMM y, HH:mm' }}</dd>
-          </div>
-          @if (b.cancelledAt) {
-            <div>
-              <dt>Cancelada</dt>
-              <dd>{{ b.cancelledAt | date: 'd MMM y, HH:mm' }}</dd>
+        <div class="ticket-body">
+          @if (b.flight; as f) {
+            <div class="trip">
+              <div class="point">
+                <span class="code">{{ f.origin }}</span>
+                <span class="time">{{ f.departureTime | date: 'HH:mm' }}</span>
+                <span class="muted small">{{ f.departureTime | date: 'EEE d MMM y' }}</span>
+              </div>
+              <div class="track">
+                <span class="muted small">{{ flightDuration() | duration }} · directo</span>
+                <span class="line" aria-hidden="true">
+                  <span class="from"></span>
+                  <span class="dash"></span>
+                  <mat-icon>flight</mat-icon>
+                  <span class="dash"></span>
+                  <span class="to"></span>
+                </span>
+                <span class="muted small">{{ f.airline }} · {{ f.flightNumber }}</span>
+              </div>
+              <div class="point end">
+                <span class="code">{{ f.destination }}</span>
+                <span class="time">{{ f.arrivalTime | date: 'HH:mm' }}</span>
+                <span class="muted small">{{ f.arrivalTime | date: 'EEE d MMM y' }}</span>
+              </div>
             </div>
           }
-          <div class="total">
-            <dt>Total</dt>
-            <dd>{{ b.totalPrice | currency }}</dd>
-          </div>
-        </dl>
+
+          @if (b.hotel; as h) {
+            <div class="stay">
+              <span class="monogram" aria-hidden="true">{{ initials(h.name) }}</span>
+              <div>
+                <h3>{{ h.name }}</h3>
+                <p class="muted"><mat-icon inline>location_on</mat-icon> {{ h.city }}</p>
+              </div>
+            </div>
+          }
+
+          <dl class="facts">
+            <div>
+              <dt>Titular</dt>
+              <dd>{{ b.holderName }}</dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd>{{ b.email }}</dd>
+            </div>
+            @if (b.flight; as f) {
+              <div>
+                <dt>Plazas</dt>
+                <dd>{{ f.seats }}</dd>
+              </div>
+              <div>
+                <dt>Vuelo</dt>
+                <dd class="mono">
+                  {{ f.flightNumber }} <span class="muted">· #{{ f.id }}</span>
+                </dd>
+              </div>
+            }
+            @if (b.hotel; as h) {
+              <div>
+                <dt>Entrada</dt>
+                <dd>{{ h.checkIn | date: 'EEE d MMM y' }}</dd>
+              </div>
+              <div>
+                <dt>Salida</dt>
+                <dd>{{ h.checkOut | date: 'EEE d MMM y' }}</dd>
+              </div>
+              <div>
+                <dt>Noches</dt>
+                <dd>{{ h.nights }}</dd>
+              </div>
+              <div>
+                <dt>Habitaciones</dt>
+                <dd>{{ h.rooms }}</dd>
+              </div>
+            }
+            <div>
+              <dt>Creada</dt>
+              <dd>{{ b.createdAt | date: 'd MMM y, HH:mm' }}</dd>
+            </div>
+            @if (b.cancelledAt) {
+              <div>
+                <dt>Cancelada</dt>
+                <dd>{{ b.cancelledAt | date: 'd MMM y, HH:mm' }}</dd>
+              </div>
+            }
+          </dl>
+        </div>
 
         @if (cancelError(); as err) {
           <app-problem-alert [error]="err" />
         }
-
-        <footer class="ticket-actions">
-          <button mat-stroked-button (click)="booking.reload()">
-            <mat-icon>refresh</mat-icon>
-            Actualizar
-          </button>
-          @if (b.status === 'CONFIRMED') {
-            <button mat-flat-button class="danger" (click)="cancel()" [disabled]="cancelling()">
-              <mat-icon>event_busy</mat-icon>
-              Cancelar reserva
-            </button>
-          }
-        </footer>
 
         <mat-expansion-panel class="raw">
           <mat-expansion-panel-header>
@@ -220,6 +216,32 @@
           </mat-expansion-panel-header>
           <pre class="code-block" [innerHTML]="b | jsonHighlight"></pre>
         </mat-expansion-panel>
+
+        <footer class="ticket-foot">
+          <div class="total">
+            <span class="muted small">Total</span>
+            <span class="amount">{{ b.totalPrice | currency }}</span>
+          </div>
+          <div class="ticket-actions">
+            <button mat-button (click)="booking.reload()">
+              <mat-icon>refresh</mat-icon>
+              Actualizar
+            </button>
+            @if (b.status === 'CONFIRMED') {
+              <button
+                mat-stroked-button
+                class="danger"
+                (click)="cancel()"
+                [disabled]="cancelling()"
+              >
+                <mat-icon>event_busy</mat-icon>
+                Cancelar reserva
+              </button>
+            } @else {
+              <span class="muted small">La disponibilidad ya está liberada.</span>
+            }
+          </div>
+        </footer>
       </article>
     } @else if (!booking.isLoading()) {
       <app-empty-state

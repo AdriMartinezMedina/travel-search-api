@@ -25,6 +25,7 @@ import { Router, RouterLink } from '@angular/router';
 import { ApiError } from '../../core/api/api-error';
 import { TravelApi } from '../../core/api/travel-api';
 import { BookingHistory } from '../../core/state/booking-history';
+import { hotelInitials } from '../../shared/initials';
 import {
   DurationPipe,
   EmptyState,
@@ -65,6 +66,7 @@ export class BookingsPage {
   private readonly snackBar = inject(MatSnackBar);
   private readonly clipboard = inject(Clipboard);
   protected readonly history = inject(BookingHistory);
+  protected readonly initials = hotelInitials;
 
   /** From the route /bookings/:reference. */
   readonly reference = input<string>();

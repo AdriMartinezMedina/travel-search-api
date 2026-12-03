@@ -4,6 +4,7 @@ import { ApiError } from '../core/api/api-error';
 import { destinationsFrom } from '../core/catalog';
 import { addDays, formatDuration, parseIsoDate, toIsoDate } from './dates';
 import { applyServerErrors, errorMessage } from './form-errors';
+import { hotelInitials } from './initials';
 import { JsonHighlightPipe } from './ui';
 
 describe('dates', () => {
@@ -68,5 +69,14 @@ describe('JsonHighlightPipe', () => {
   it('pretty-prints JSON text and shows an empty body', () => {
     expect(pipe.transform('{"a":1}')).toContain('<span class="j-num">1</span>');
     expect(pipe.transform('')).toContain('sin cuerpo');
+  });
+});
+
+describe('hotelInitials', () => {
+  it('skips words like Hotel or Hostal and takes two initials', () => {
+    expect(hotelInitials('Casa Llevant Boutique')).toBe('CL');
+    expect(hotelInitials('Mar i Cel Suites')).toBe('MC');
+    expect(hotelInitials('Hotel Port Blau')).toBe('PB');
+    expect(hotelInitials('Hotel')).toBe('H');
   });
 });
