@@ -16,71 +16,115 @@
   transition: opacity 0.2s;
 }
 
+.hotels {
+  grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr));
+  gap: 18px;
+}
+
 .hotel {
-  display: grid;
-  grid-template-columns: 148px 1fr 200px;
-  gap: 20px;
-  align-items: stretch;
-  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 20px;
+  background: var(--mat-sys-surface-container-lowest);
   transition:
     box-shadow 0.15s,
-    border-color 0.15s;
+    transform 0.15s;
 
   &:hover {
-    border-color: var(--mat-sys-primary);
-    box-shadow: 0 4px 18px rgb(15 23 42 / 8%);
+    transform: translateY(-2px);
+    box-shadow: var(--app-shadow-lift);
   }
 }
 
+/* No photos in the API: a colour block with the hotel's initials */
 .cover {
-  display: grid;
-  place-items: center;
-  min-height: 120px;
-  border-radius: 12px;
-  color: rgb(255 255 255 / 85%);
-  background: linear-gradient(135deg, #0ea5e9, #2563eb);
-
-  mat-icon {
-    width: 40px;
-    height: 40px;
-    font-size: 40px;
-  }
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  height: 160px;
+  padding: 18px 20px;
+  box-sizing: border-box;
+  color: #fff;
+  background-color: #1e3a6e;
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgb(255 255 255 / 7%) 0 1px,
+    transparent 1px 14px
+  );
 
   &[data-hue='1'] {
-    background: linear-gradient(135deg, #14b8a6, #0f766e);
+    background-color: #0e5e57;
   }
 
   &[data-hue='2'] {
-    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    background-color: #1d4fc4;
   }
 
   &[data-hue='3'] {
-    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    background-color: #8a3410;
   }
 
   &[data-hue='4'] {
-    background: linear-gradient(135deg, #ec4899, #be185d);
+    background-color: #4b2fa8;
   }
 }
 
-.info {
-  padding: 4px 0;
+.monogram {
+  font: 700 4.5rem/0.8 var(--app-display);
+  letter-spacing: -0.05em;
+  color: rgb(255 255 255 / 90%);
+}
+
+.city {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px 6px 8px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 28%);
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  mat-icon {
+    width: 15px;
+    height: 15px;
+    font-size: 15px;
+  }
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.title {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
 
   h3 {
-    margin: 2px 0;
-    font: var(--mat-sys-title-medium);
-    font-weight: 600;
-  }
-
-  p {
-    margin: 0 0 10px;
-    font-size: 0.85rem;
+    margin: 0;
+    font: 600 1.25rem/1.2 var(--app-display);
+    letter-spacing: -0.02em;
   }
 }
 
 .stars {
   display: flex;
-  color: #f59e0b;
+  color: light-dark(#c98a00, #fbbf24);
 
   mat-icon {
     width: 16px;
@@ -90,60 +134,54 @@
   }
 }
 
-.badges {
+.score {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
   align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .rating {
-  padding: 3px 8px;
-  border-radius: 8px 8px 8px 2px;
-  font-weight: 700;
-  font-size: 0.85rem;
-  background: var(--mat-sys-primary);
-  color: var(--mat-sys-on-primary);
+  padding: 6px 9px;
+  border-radius: 10px 10px 10px 3px;
+  font: 700 0.95rem var(--app-display);
+  background: light-dark(#0e1726, #e6ecf5);
+  color: light-dark(#ffffff, #0e1726);
 }
 
 .rating-text {
+  font-size: 0.82rem;
   font-weight: 600;
-  font-size: 0.85rem;
-  margin-right: 6px;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
 }
 
 .price {
   display: grid;
-  justify-items: end;
-  align-content: center;
   gap: 2px;
-  padding-right: 6px;
-  text-align: right;
-
-  .amount {
-    font-size: 1.5rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
 
   .small {
-    font-size: 0.78rem;
+    font: 500 0.78rem var(--mat-sys-body-small-font);
+    letter-spacing: 0;
   }
 
-  button {
-    margin-top: 8px;
-  }
-}
-
-@media (max-width: 959.98px) {
-  .hotel {
-    grid-template-columns: 110px 1fr;
+  .low {
+    color: var(--app-rust);
+    font-weight: 600;
   }
 
-  .price {
-    grid-column: 1 / -1;
-    justify-items: stretch;
-    text-align: left;
+  .amount {
+    font: 700 1.75rem/1.15 var(--app-display);
+    letter-spacing: -0.03em;
   }
 }
 

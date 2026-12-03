@@ -26,91 +26,140 @@
   width: 264px;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--mat-sys-outline-variant);
-  background: var(--mat-sys-surface-container-low);
+  border-right: 0;
+  color: #fff;
+  background: var(--app-ink);
   --mat-sidenav-container-shape: 0;
+  --mat-sidenav-container-background-color: var(--app-ink);
 }
 
 :host ::ng-deep .sidenav .mat-drawer-inner-container {
   display: flex;
   flex-direction: column;
+  gap: 24px;
+  padding: 24px 16px;
+  box-sizing: border-box;
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 20px 20px 12px;
-  color: inherit;
+  padding: 0 8px;
+  color: #fff;
   text-decoration: none;
 
   strong {
     display: block;
-    font-size: 1.05rem;
+    font: 700 1.06rem/1.2 var(--app-display);
     letter-spacing: -0.01em;
   }
 
   small {
-    color: var(--mat-sys-on-surface-variant);
-    font: 500 0.72rem/1 var(--app-mono);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    color: #93a0b4;
+    font-size: 0.75rem;
   }
 }
 
 .logo {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   color: #fff;
-  background: linear-gradient(135deg, #2563eb, #0ea5e9);
-  box-shadow: 0 6px 16px rgb(37 99 235 / 30%);
-}
+  background: #1d4fc4;
 
-.section {
-  margin: 16px 24px 4px;
-  font: 600 0.7rem/1 var(--mat-sys-body-small-font);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--mat-sys-on-surface-variant);
-}
-
-mat-nav-list {
-  padding: 0 8px;
-
-  a {
-    border-radius: 999px;
-    margin-bottom: 2px;
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
   }
 }
 
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    color: #b9c3d3;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      background 0.15s,
+      color 0.15s;
+
+    &:hover {
+      background: rgb(255 255 255 / 6%);
+      color: #fff;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #9dbbff;
+      outline-offset: 1px;
+    }
+
+    &.active {
+      background: rgb(255 255 255 / 9%);
+      color: #fff;
+
+      mat-icon {
+        color: #9dbbff;
+      }
+    }
+
+    mat-icon {
+      width: 20px;
+      height: 20px;
+      font-size: 20px;
+    }
+  }
+}
+
+.section {
+  margin: 0;
+  padding: 0 12px 8px;
+  font: 600 0.69rem/1 var(--mat-sys-body-small-font);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #8794a8;
+}
+
 .count {
+  margin-left: auto;
   min-width: 22px;
   padding: 1px 7px;
   border-radius: 999px;
   font: 600 0.72rem/1.5 var(--app-mono);
   text-align: center;
-  background: var(--mat-sys-secondary-container);
-  color: var(--mat-sys-on-secondary-container);
+  background: rgb(157 187 255 / 18%);
+  color: #d6e2ff;
 
   &.has-errors {
-    background: var(--mat-sys-error-container);
-    color: var(--mat-sys-on-error-container);
+    background: rgb(255 180 138 / 20%);
+    color: #ffb48a;
   }
 }
 
 .external {
+  margin-left: auto;
   font-family: 'Material Symbols Outlined' !important;
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
+  font-size: 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+  color: #8794a8;
 }
 
 .sidenav-footer {
   margin-top: auto;
-  padding: 12px;
 }
 
 .health {
@@ -118,51 +167,54 @@ mat-nav-list {
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 12px;
-  border: 1px solid var(--mat-sys-outline-variant);
+  padding: 14px;
+  border: 1px solid rgb(255 255 255 / 8%);
   border-radius: 12px;
-  background: var(--mat-sys-surface);
-  color: inherit;
+  background: rgb(255 255 255 / 5%);
+  color: #fff;
   font: inherit;
   text-align: left;
   cursor: pointer;
 
   &:hover {
-    background: var(--mat-sys-surface-container);
+    background: rgb(255 255 255 / 9%);
   }
 
   strong {
     display: block;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
   }
 
   small {
-    color: var(--mat-sys-on-surface-variant);
-    font-size: 0.72rem;
+    display: block;
+    margin-top: 2px;
+    color: #a9b4c5;
+    font: 0.72rem/1.35 var(--app-mono);
+    overflow-wrap: anywhere;
   }
 }
 
 .dot {
   flex-shrink: 0;
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #94a3b8;
 }
 
 [data-state='up'] .dot {
-  background: #16a34a;
-  box-shadow: 0 0 0 4px rgb(22 163 74 / 18%);
+  background: #3ddc97;
+  box-shadow: 0 0 0 4px rgb(61 220 151 / 18%);
 }
 
 [data-state='down'] .dot {
-  background: #dc2626;
-  box-shadow: 0 0 0 4px rgb(220 38 38 / 18%);
+  background: #ff7a6b;
+  box-shadow: 0 0 0 4px rgb(255 122 107 / 18%);
 }
 
 [data-state='waking'] .dot,
 [data-state='checking'] .dot {
-  background: #f59e0b;
+  background: #fbbf24;
   animation: pulse 1.2s ease-in-out infinite;
 }
 
@@ -183,14 +235,27 @@ mat-nav-list {
   top: 0;
   z-index: 10;
   gap: 4px;
-  height: 56px;
+  height: 64px;
+  padding: 0 24px 0 40px;
   border-bottom: 1px solid var(--mat-sys-outline-variant);
-  background: color-mix(in srgb, var(--mat-sys-surface) 88%, transparent);
-  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--mat-sys-surface-container-lowest) 72%, transparent);
+  backdrop-filter: blur(10px);
 }
 
-.topbar-title {
-  font-weight: 600;
+.crumbs {
+  margin: 0;
+  font: 400 0.875rem var(--mat-sys-body-medium-font);
+  color: var(--mat-sys-on-surface-variant);
+
+  .sep {
+    margin: 0 8px;
+    color: var(--mat-sys-outline);
+  }
+
+  strong {
+    font-weight: 600;
+    color: var(--mat-sys-on-surface);
+  }
 }
 
 .spacer {
@@ -201,12 +266,23 @@ mat-nav-list {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 32px 32px 64px;
+  padding: 40px 40px 72px;
   box-sizing: border-box;
   outline: none;
 }
 
+@media (max-width: 959.98px) {
+  .topbar {
+    padding: 0 12px 0 4px;
+  }
+}
+
 @media (max-width: 599.98px) {
+  .crumb-root,
+  .sep {
+    display: none;
+  }
+
   .main {
     padding: 20px 16px 48px;
   }

@@ -9,58 +9,55 @@
     [attr.role]="isHandset() ? 'dialog' : 'navigation'"
   >
     <a class="brand" routerLink="/" (click)="isHandset() && drawer.close()">
-      <span class="logo" aria-hidden="true"><mat-icon>travel_explore</mat-icon></span>
+      <span class="logo" aria-hidden="true"><mat-icon>flight_takeoff</mat-icon></span>
       <span>
         <strong>Travel Search</strong>
-        <small>Console</small>
+        <small>Consola del API · v{{ version }}</small>
       </span>
     </a>
 
-    <nav aria-label="Navegación principal">
+    <nav class="nav" aria-label="Producto">
       <p class="section">Producto</p>
-      <mat-nav-list>
-        @for (item of product; track item.path) {
-          <a
-            mat-list-item
-            [routerLink]="item.path"
-            routerLinkActive
-            #rla="routerLinkActive"
-            [routerLinkActiveOptions]="{ exact: !!item.exact }"
-            [activated]="rla.isActive"
-            (click)="isHandset() && drawer.close()"
-          >
-            <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-            <span matListItemTitle>{{ item.label }}</span>
-          </a>
-        }
-      </mat-nav-list>
-
-      <p class="section">Desarrolladores</p>
-      <mat-nav-list>
-        @for (item of developer; track item.path) {
-          <a
-            mat-list-item
-            [routerLink]="item.path"
-            routerLinkActive
-            #rla="routerLinkActive"
-            [activated]="rla.isActive"
-            (click)="isHandset() && drawer.close()"
-          >
-            <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-            <span matListItemTitle>{{ item.label }}</span>
-            @if (item.path === '/activity' && log.count()) {
-              <span matListItemMeta class="count" [class.has-errors]="log.errorCount() > 0">{{
-                log.count()
-              }}</span>
-            }
-          </a>
-        }
-        <a mat-list-item [href]="apiPublicUrl + '/swagger-ui.html'" target="_blank" rel="noopener">
-          <mat-icon matListItemIcon>menu_book</mat-icon>
-          <span matListItemTitle>Swagger UI</span>
-          <mat-icon matListItemMeta class="external">open_in_new</mat-icon>
+      @for (item of product; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: !!item.exact }"
+          (click)="isHandset() && drawer.close()"
+        >
+          <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
         </a>
-      </mat-nav-list>
+      }
+    </nav>
+
+    <nav class="nav" aria-label="Desarrolladores">
+      <p class="section">Desarrolladores</p>
+      @for (item of developer; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          (click)="isHandset() && drawer.close()"
+        >
+          <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
+          @if (item.path === '/activity' && log.count()) {
+            <span
+              class="count"
+              [class.has-errors]="log.errorCount() > 0"
+              [attr.aria-label]="log.count() + ' peticiones'"
+              >{{ log.count() }}</span
+            >
+          }
+        </a>
+      }
+      <a [href]="apiPublicUrl + '/swagger-ui.html'" target="_blank" rel="noopener">
+        <mat-icon aria-hidden="true">menu_book</mat-icon>
+        <span>Swagger UI</span>
+        <mat-icon class="external" aria-hidden="true">open_in_new</mat-icon>
+      </a>
     </nav>
 
     <div class="sidenav-footer">
@@ -82,11 +79,11 @@
           <strong>{{ healthLabel() }}</strong>
           <small>
             @if (health.state() === 'up' && health.latencyMs() !== null) {
-              /actuator/health · {{ health.latencyMs() }} ms
+              {{ apiHost }} · {{ health.latencyMs() }} ms
             } @else if (health.state() === 'waking') {
               La demo tarda unos segundos en despertar
             } @else {
-              /actuator/health
+              {{ apiHost }}
             }
           </small>
         </span>
@@ -100,8 +97,12 @@
         <button mat-icon-button (click)="drawer.toggle()" aria-label="Abrir menú">
           <mat-icon>menu</mat-icon>
         </button>
-        <span class="topbar-title">Travel Search</span>
       }
+      <p class="crumbs">
+        <span class="crumb-root">{{ section().group }}</span>
+        <span class="sep" aria-hidden="true">/</span>
+        <strong>{{ section().label }}</strong>
+      </p>
       <span class="spacer"></span>
       <a
         mat-icon-button

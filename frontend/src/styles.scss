@@ -11,16 +11,62 @@ html {
       ),
       typography: (
         plain-family: 'Inter, system-ui, sans-serif',
-        brand-family: 'Inter, system-ui, sans-serif',
+        brand-family: "'Space Grotesk', Inter, system-ui, sans-serif",
       ),
       density: 0,
     )
   );
 
+  /* "Pase de embarque": ink navy, a cool grey ground and one strong blue */
+  @include mat.theme-overrides(
+    (
+      primary: light-dark(#1d4fc4, #9dbbff),
+      on-primary: light-dark(#ffffff, #0b1f52),
+      primary-container: light-dark(#e8eefc, #1b2c55),
+      on-primary-container: light-dark(#163c96, #d6e2ff),
+      secondary-container: light-dark(#e8eefc, #1f2b3d),
+      on-secondary-container: light-dark(#163c96, #d6e2ff),
+      surface: light-dark(#f4f5f7, #0b111c),
+      surface-container-lowest: light-dark(#ffffff, #111a28),
+      surface-container-low: light-dark(#fafbfc, #142031),
+      surface-container: light-dark(#eef1f5, #182437),
+      surface-container-high: light-dark(#e8ebf0, #1d2a3e),
+      surface-container-highest: light-dark(#e2e6ec, #233148),
+      on-surface: light-dark(#0f1a2b, #e6ecf5),
+      on-surface-variant: light-dark(#556070, #a9b4c5),
+      outline: light-dark(#a3adbb, #5d6a7e),
+      outline-variant: light-dark(#e2e6ec, #243044),
+    )
+  );
+
+  @include mat.button-overrides(
+    (
+      filled-container-shape: 12px,
+      outlined-container-shape: 12px,
+      protected-container-shape: 12px,
+      tonal-container-shape: 12px,
+      text-container-shape: 10px,
+      filled-container-height: 44px,
+      outlined-container-height: 44px,
+      filled-label-text-weight: 600,
+      outlined-label-text-weight: 600,
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: 10px,
+    )
+  );
+
   --app-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
-  --app-radius: 16px;
-  --app-success: light-dark(#15803d, #4ade80);
-  --app-warning: light-dark(#b45309, #fbbf24);
+  --app-display: 'Space Grotesk', Inter, system-ui, sans-serif;
+  --app-ink: #0e1726;
+  --app-radius: 18px;
+  --app-rust: light-dark(#9a3a12, #ffb48a);
+  --app-rust-container: light-dark(#fcede5, #3a1a12);
+  --app-success: light-dark(#146c3f, #4ade80);
+  --app-warning: light-dark(#9a3a12, #fbbf24);
+  --app-shadow-lift: 0 18px 40px -22px rgb(15 26 43 / 45%);
 }
 
 html,
@@ -46,7 +92,21 @@ a {
   color: var(--mat-sys-primary);
 }
 
-/* Cards and panels used across pages */
+h1,
+h2,
+h3 {
+  font-family: var(--app-display);
+  letter-spacing: -0.02em;
+}
+
+/* Dark "ink" filled button, the secondary call to action of the design */
+.mat-mdc-unelevated-button.ink {
+  --mat-button-filled-container-color: light-dark(#0e1726, #e6ecf5);
+  --mat-button-filled-label-text-color: light-dark(#ffffff, #0e1726);
+  --mat-button-filled-ripple-color: rgb(255 255 255 / 12%);
+}
+
+/* Page title block (PageHeader) and cards and panels used across pages */
 .panel {
   padding: 24px;
   border: 1px solid var(--mat-sys-outline-variant);
@@ -89,7 +149,7 @@ a {
 
   .meta {
     color: var(--mat-sys-on-surface-variant);
-    font-size: 0.85rem;
+    font: 500 0.78rem var(--app-mono);
   }
 }
 
@@ -150,19 +210,19 @@ a {
   max-height: 480px;
   border-radius: 12px;
   font: 0.8rem/1.55 var(--app-mono);
-  background: #0f172a;
-  color: #e2e8f0;
+  background: var(--app-ink);
+  color: #c9d2e0;
   white-space: pre;
   tab-size: 2;
 
   .j-key {
-    color: #7dd3fc;
+    color: #8fb3ff;
   }
   .j-str {
-    color: #86efac;
+    color: #9ee6c0;
   }
   .j-num {
-    color: #fca5a5;
+    color: #ffb48a;
   }
   .j-bool {
     color: #c4b5fd;

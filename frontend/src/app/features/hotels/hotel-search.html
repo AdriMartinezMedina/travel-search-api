@@ -121,7 +121,7 @@
       hideSingleSelectionIndicator
     >
       <mat-button-toggle value="PRICE">Precio</mat-button-toggle>
-      <mat-button-toggle value="RATING">Nota</mat-button-toggle>
+      <mat-button-toggle value="RATING">Valoración</mat-button-toggle>
       <mat-button-toggle value="STARS">Estrellas</mat-button-toggle>
     </mat-button-toggle-group>
   </div>
@@ -129,37 +129,45 @@
   @if (offers.length) {
     <ul class="result-list hotels" [class.stale]="loading()">
       @for (offer of offers; track offer.id) {
-        <li class="panel hotel">
-          <div class="cover" [attr.data-hue]="offer.id % 5" aria-hidden="true">
-            <mat-icon>hotel</mat-icon>
+        <li class="hotel">
+          <div class="cover" [attr.data-hue]="offer.id % 5">
+            <span class="monogram" aria-hidden="true">{{ initials(offer.name) }}</span>
+            <span class="city"><mat-icon>location_on</mat-icon>{{ cityLabel(offer.city) }}</span>
           </div>
-          <div class="info">
-            <div class="stars" [attr.aria-label]="offer.stars + ' estrellas'">
-              @for (s of stars(offer.stars); track s) {
-                <mat-icon>star</mat-icon>
-              }
+          <div class="body">
+            <div class="head">
+              <div class="title">
+                <h3>{{ offer.name }}</h3>
+                <span class="stars" role="img" [attr.aria-label]="offer.stars + ' estrellas'">
+                  @for (s of stars(offer.stars); track s) {
+                    <mat-icon aria-hidden="true">star</mat-icon>
+                  }
+                </span>
+              </div>
+              <div class="score">
+                <span class="rating-text">{{ ratingLabel(offer.rating) }}</span>
+                <span class="rating">{{ offer.rating | number: '1.1-1' }}</span>
+              </div>
             </div>
-            <h3>{{ offer.name }}</h3>
-            <p class="muted"><mat-icon inline>location_on</mat-icon> {{ cityLabel(offer.city) }}</p>
-            <div class="badges">
-              <span class="rating">{{ offer.rating | number: '1.1-1' }}</span>
-              <span class="rating-text">{{ ratingLabel(offer.rating) }}</span>
-              <span class="chip" [class.warning]="offer.roomsLeft <= 5">
-                <mat-icon>meeting_room</mat-icon>
-                {{ offer.roomsLeft }}
-                {{ offer.roomsLeft === 1 ? 'habitación libre' : 'habitaciones libres' }}
-              </span>
+            <div class="foot">
+              <div class="price">
+                <span class="small muted">
+                  {{ offer.pricePerNight | currency }} / noche ·
+                  <span [class.low]="offer.roomsLeft <= 5"
+                    >{{ offer.roomsLeft }}
+                    {{ offer.roomsLeft === 1 ? 'hab. libre' : 'hab. libres' }}</span
+                  >
+                </span>
+                <span class="amount"
+                  >{{ offer.totalPrice | currency }}
+                  <span class="small muted">
+                    {{ offer.nights }} {{ offer.nights === 1 ? 'noche' : 'noches' }} ·
+                    {{ offer.rooms }} hab.</span
+                  ></span
+                >
+              </div>
+              <button mat-flat-button class="ink" (click)="book(offer)">Reservar</button>
             </div>
-          </div>
-          <div class="price">
-            <span class="amount">{{ offer.pricePerNight | currency }}</span>
-            <span class="muted small">por noche y habitación</span>
-            <span class="small">
-              {{ offer.nights }} {{ offer.nights === 1 ? 'noche' : 'noches' }} ·
-              {{ offer.rooms }} hab. ·
-              <strong>{{ offer.totalPrice | currency }}</strong>
-            </span>
-            <button mat-flat-button (click)="book(offer)">Reservar</button>
           </div>
         </li>
       }
