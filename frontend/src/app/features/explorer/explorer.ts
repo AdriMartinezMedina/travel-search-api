@@ -81,8 +81,8 @@ export class ExplorerPage implements OnInit {
   private requestSubscription?: Subscription;
   private pickerRef?: MatBottomSheetRef;
 
-  /** On a phone the endpoint list moves to a bottom sheet. */
-  protected readonly compact = compactViewport();
+  /** On phones and tablets the endpoint list moves to a bottom sheet. */
+  protected readonly compact = compactViewport('(max-width: 959.98px)');
 
   protected readonly groups = groupBy(ENDPOINTS, (e) => e.group);
   protected readonly scenarios = SCENARIOS;

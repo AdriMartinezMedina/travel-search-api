@@ -226,6 +226,33 @@
   }
 }
 
+/* Tablet: keep the boarding pass horizontal, with a narrower stub */
+@media (min-width: 600px) and (max-width: 959.98px) {
+  .pass {
+    flex-wrap: nowrap;
+  }
+
+  .pass-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 18px 20px;
+  }
+
+  .pass-stub {
+    flex: 0 0 196px;
+    box-sizing: border-box;
+    padding: 18px 20px;
+
+    .amount {
+      font-size: 1.6rem;
+    }
+  }
+
+  .point .time {
+    font-size: 1.85rem;
+  }
+}
+
 @media (max-width: 599.98px) {
   .flight-form .route {
     grid-column: 1 / -1;

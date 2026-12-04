@@ -259,6 +259,17 @@ type Filter = 'all' | 'errors';
       padding: 16px 22px;
       margin: 0;
     }
+    /* Tablet: the same table with tighter columns */
+    @media (min-width: 600px) and (max-width: 959.98px) {
+      .row {
+        grid-template-columns: 76px 72px minmax(0, 1fr) 118px 68px;
+        gap: 12px;
+        padding-inline: 18px;
+      }
+      .details {
+        padding-inline: 18px;
+      }
+    }
     /* Phone: three stat cards and one card per request */
     @media (max-width: 599.98px) {
       .toolbar {
