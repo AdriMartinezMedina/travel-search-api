@@ -135,7 +135,8 @@ export class ExplorerPage implements OnInit {
   private loadExampleIds(): void {
     forkJoin({
       flights: this.api.searchFlights(
-        { origin: 'PMI', destination: 'MAD', date: toIsoDate(addDays(today(), 7)) },
+        // Same seats, guests and rooms as the booking examples, so they do not hit a 409
+        { origin: 'PMI', destination: 'MAD', date: toIsoDate(addDays(today(), 7)), passengers: 2 },
         { log: false },
       ),
       hotels: this.api.searchHotels(
@@ -143,6 +144,8 @@ export class ExplorerPage implements OnInit {
           city: 'Palma',
           checkIn: toIsoDate(addDays(today(), 14)),
           checkOut: toIsoDate(addDays(today(), 17)),
+          guests: 2,
+          rooms: 1,
         },
         { log: false },
       ),
