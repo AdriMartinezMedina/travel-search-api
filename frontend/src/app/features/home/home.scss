@@ -381,6 +381,60 @@ h1 {
   }
 }
 
+/* Tablet: map on the left, the status stub on the right */
+@media (min-width: 600px) and (max-width: 959.98px) {
+  .hero {
+    gap: 28px;
+  }
+
+  .ticket {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    grid-template-areas:
+      'head stub'
+      'map stub'
+      'hint hint';
+  }
+
+  .ticket-head {
+    grid-area: head;
+  }
+
+  .map {
+    grid-area: map;
+    padding-bottom: 12px;
+  }
+
+  .hint {
+    grid-area: hint;
+    margin-top: 12px;
+  }
+
+  .stub {
+    grid-area: stub;
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 18px;
+    margin: 0;
+    padding: 22px;
+    border-top: 0;
+    border-left: 2px dashed #2a3850;
+
+    dd {
+      font-size: 1rem;
+    }
+
+    .recheck {
+      justify-self: start;
+      margin-left: -10px;
+    }
+  }
+
+  .quick-search {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 599.98px) {
   .hero {
     gap: 24px;
