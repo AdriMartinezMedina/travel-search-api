@@ -44,6 +44,8 @@
 /* Tablet: a narrow navigation rail instead of the sidebar */
 .sidenav.rail {
   width: 92px;
+  /* In the dark theme a hairline separates the rail from the page */
+  border-right: 1px solid light-dark(transparent, #243044);
 }
 
 :host ::ng-deep .sidenav.rail .mat-drawer-inner-container {
