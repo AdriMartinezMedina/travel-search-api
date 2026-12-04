@@ -1,88 +1,163 @@
 <a class="skip-link" href="#main">Saltar al contenido</a>
 
-<mat-sidenav-container class="shell" [class.handset]="isHandset()">
-  @if (!isHandset()) {
-    <mat-sidenav class="sidenav" mode="side" opened role="navigation">
-      <a class="brand" routerLink="/">
-        <span class="logo" aria-hidden="true"><mat-icon>flight_takeoff</mat-icon></span>
-        <span>
-          <strong>Travel Search</strong>
-          <small>Consola del API · v{{ version }}</small>
-        </span>
-      </a>
-
-      <nav class="nav" aria-label="Producto">
-        <p class="section">Producto</p>
-        @for (item of product; track item.path) {
-          <a
-            [routerLink]="item.path"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            [routerLinkActiveOptions]="{ exact: !!item.exact }"
-          >
-            <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
-            <span>{{ item.label }}</span>
-          </a>
-        }
-      </nav>
-
-      <nav class="nav" aria-label="Desarrolladores">
-        <p class="section">Desarrolladores</p>
-        @for (item of developer; track item.path) {
-          <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
-            <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
-            <span>{{ item.label }}</span>
-            @if (item.path === '/activity' && log.count()) {
-              <span
-                class="count"
-                [class.has-errors]="log.errorCount() > 0"
-                [attr.aria-label]="log.count() + ' peticiones'"
-                >{{ log.count() }}</span
-              >
-            }
-          </a>
-        }
-        <a [href]="apiPublicUrl + '/swagger-ui.html'" target="_blank" rel="noopener">
-          <mat-icon aria-hidden="true">menu_book</mat-icon>
-          <span>Swagger UI</span>
-          <mat-icon class="external" aria-hidden="true">open_in_new</mat-icon>
+<mat-sidenav-container class="shell">
+  @if (layout() !== 'phone') {
+    <mat-sidenav
+      class="sidenav"
+      [class.rail]="layout() === 'tablet'"
+      mode="side"
+      opened
+      role="navigation"
+    >
+      @if (layout() === 'tablet') {
+        <a class="rail-logo" routerLink="/" aria-label="Travel Search, inicio">
+          <mat-icon aria-hidden="true">flight_takeoff</mat-icon>
         </a>
-      </nav>
-
-      <div class="sidenav-footer">
+        <nav class="rail-nav" aria-label="Secciones">
+          @for (item of product; track item.path) {
+            <a
+              [routerLink]="item.path"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="{ exact: !!item.exact }"
+            >
+              <span class="pill"
+                ><mat-icon aria-hidden="true">{{ item.icon }}</mat-icon></span
+              >
+              {{ item.label }}
+            </a>
+          }
+          <span class="rail-sep" aria-hidden="true"></span>
+          @for (item of developer; track item.path) {
+            <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+              <span class="pill">
+                <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+                @if (item.path === '/activity' && log.count()) {
+                  <span
+                    class="rail-count"
+                    [class.has-errors]="log.errorCount() > 0"
+                    [attr.aria-label]="log.count() + ' peticiones'"
+                    >{{ log.count() }}</span
+                  >
+                }
+              </span>
+              {{ item.short ?? item.label }}
+            </a>
+          }
+          <a [href]="apiPublicUrl + '/swagger-ui.html'" target="_blank" rel="noopener">
+            <span class="pill"><mat-icon aria-hidden="true">menu_book</mat-icon></span>
+            Swagger
+          </a>
+        </nav>
+        <span class="rail-spacer"></span>
         <button
           type="button"
-          class="health"
+          class="rail-health"
           [attr.data-state]="health.state()"
           (click)="health.check()"
-          [matTooltip]="
-            health.checkedAt()
-              ? 'Comprobado a las ' +
-                (health.checkedAt() | date: 'HH:mm:ss') +
-                '. Pulsa para volver a comprobar.'
-              : 'Pulsa para comprobar'
-          "
+          [attr.aria-label]="healthLabel() + '. Pulsa para volver a comprobar.'"
+          [matTooltip]="healthLabel()"
+          matTooltipPosition="right"
         >
           <span class="dot" aria-hidden="true"></span>
-          <span class="health-text">
-            <strong>{{ healthLabel() }}</strong>
-            <small>
-              @if (health.state() === 'up' && health.latencyMs() !== null) {
-                {{ apiHost }} · {{ health.latencyMs() }} ms
-              } @else if (health.state() === 'waking') {
-                La demo tarda unos segundos en despertar
-              } @else {
-                {{ apiHost }}
-              }
-            </small>
-          </span>
+          {{
+            health.state() === 'up' && health.latencyMs() !== null
+              ? health.latencyMs() + ' ms'
+              : healthShort()
+          }}
         </button>
-      </div>
+        <button
+          mat-icon-button
+          class="rail-theme"
+          (click)="theme.toggle()"
+          [attr.aria-label]="
+            theme.mode() === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'
+          "
+        >
+          <mat-icon>{{ theme.mode() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        </button>
+      } @else {
+        <a class="brand" routerLink="/">
+          <span class="logo" aria-hidden="true"><mat-icon>flight_takeoff</mat-icon></span>
+          <span>
+            <strong>Travel Search</strong>
+            <small>Consola del API · v{{ version }}</small>
+          </span>
+        </a>
+
+        <nav class="nav" aria-label="Producto">
+          <p class="section">Producto</p>
+          @for (item of product; track item.path) {
+            <a
+              [routerLink]="item.path"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="{ exact: !!item.exact }"
+            >
+              <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+              <span>{{ item.label }}</span>
+            </a>
+          }
+        </nav>
+
+        <nav class="nav" aria-label="Desarrolladores">
+          <p class="section">Desarrolladores</p>
+          @for (item of developer; track item.path) {
+            <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+              <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+              <span>{{ item.label }}</span>
+              @if (item.path === '/activity' && log.count()) {
+                <span
+                  class="count"
+                  [class.has-errors]="log.errorCount() > 0"
+                  [attr.aria-label]="log.count() + ' peticiones'"
+                  >{{ log.count() }}</span
+                >
+              }
+            </a>
+          }
+          <a [href]="apiPublicUrl + '/swagger-ui.html'" target="_blank" rel="noopener">
+            <mat-icon aria-hidden="true">menu_book</mat-icon>
+            <span>Swagger UI</span>
+            <mat-icon class="external" aria-hidden="true">open_in_new</mat-icon>
+          </a>
+        </nav>
+
+        <div class="sidenav-footer">
+          <button
+            type="button"
+            class="health"
+            [attr.data-state]="health.state()"
+            (click)="health.check()"
+            [matTooltip]="
+              health.checkedAt()
+                ? 'Comprobado a las ' +
+                  (health.checkedAt() | date: 'HH:mm:ss') +
+                  '. Pulsa para volver a comprobar.'
+                : 'Pulsa para comprobar'
+            "
+          >
+            <span class="dot" aria-hidden="true"></span>
+            <span class="health-text">
+              <strong>{{ healthLabel() }}</strong>
+              <small>
+                @if (health.state() === 'up' && health.latencyMs() !== null) {
+                  {{ apiHost }} · {{ health.latencyMs() }} ms
+                } @else if (health.state() === 'waking') {
+                  La demo tarda unos segundos en despertar
+                } @else {
+                  {{ apiHost }}
+                }
+              </small>
+            </span>
+          </button>
+        </div>
+      }
     </mat-sidenav>
   }
 
   <mat-sidenav-content class="content">
-    @if (isHandset()) {
+    @if (layout() === 'phone') {
       <header class="appbar">
         <a class="brand" routerLink="/" aria-label="Travel Search, inicio">
           <span class="logo" aria-hidden="true"><mat-icon>flight_takeoff</mat-icon></span>
@@ -139,16 +214,19 @@
         >
           <mat-icon>code</mat-icon>
         </a>
-        <button
-          mat-icon-button
-          (click)="theme.toggle()"
-          [matTooltip]="theme.mode() === 'dark' ? 'Tema claro' : 'Tema oscuro'"
-          [attr.aria-label]="
-            theme.mode() === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'
-          "
-        >
-          <mat-icon>{{ theme.mode() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
-        </button>
+        <!-- On a tablet the theme button lives in the navigation rail -->
+        @if (layout() === 'desktop') {
+          <button
+            mat-icon-button
+            (click)="theme.toggle()"
+            [matTooltip]="theme.mode() === 'dark' ? 'Tema claro' : 'Tema oscuro'"
+            [attr.aria-label]="
+              theme.mode() === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'
+            "
+          >
+            <mat-icon>{{ theme.mode() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+          </button>
+        }
       </mat-toolbar>
     }
 
@@ -156,7 +234,7 @@
       <router-outlet />
     </main>
 
-    @if (isHandset()) {
+    @if (layout() === 'phone') {
       <nav class="tabbar" aria-label="Secciones">
         @for (item of product; track item.path) {
           <a

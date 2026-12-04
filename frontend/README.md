@@ -29,6 +29,7 @@ Además:
 - **Arranque en frío de la demo**: si el API tarda en despertar, la app lo indica y reintenta sola.
 - **Tema claro y oscuro**, diseño *responsive* y accesible (navegación por teclado, `aria-*`, enlace para saltar al contenido).
 - **Versión móvil**: en el teléfono, barra de pestañas inferior, búsquedas que se pliegan en un resumen, selector de endpoints en una hoja inferior y la actividad en tarjetas.
+- **Versión tablet**: entre 600 y 960 px, la navegación pasa a un *rail* lateral con iconos y las páginas se reorganizan (billete en dos columnas, hoteles de dos en dos, columna de reservas más estrecha).
 
 | Vuelos | Hoteles |
 | --- | --- |

@@ -18,11 +18,18 @@ import { ApiLogStore } from './core/http/api-log.store';
 import { ApiHealth } from './core/state/api-health';
 import { Theme } from './core/state/theme';
 
+type Layout = 'phone' | 'tablet' | 'desktop';
+
+const PHONE = '(max-width: 599.98px)';
+const TABLET = '(max-width: 959.98px)';
+
 interface NavItem {
   path: string;
   label: string;
   icon: string;
   exact?: boolean;
+  /** Shorter label for the tablet navigation rail. */
+  short?: string;
 }
 
 @Component({
@@ -61,11 +68,16 @@ export class App implements OnInit {
     { initialValue: this.router.url },
   );
 
-  protected readonly isHandset = toSignal(
+  /** phone < 600 px (app bar + tab bar), tablet < 960 px (navigation rail), desktop (sidebar). */
+  protected readonly layout = toSignal(
     inject(BreakpointObserver)
-      .observe('(max-width: 959.98px)')
-      .pipe(map((state) => state.matches)),
-    { initialValue: false },
+      .observe([PHONE, TABLET])
+      .pipe(
+        map((state): Layout =>
+          state.breakpoints[PHONE] ? 'phone' : state.breakpoints[TABLET] ? 'tablet' : 'desktop',
+        ),
+      ),
+    { initialValue: 'desktop' as Layout },
   );
 
   protected readonly product: NavItem[] = [
@@ -76,7 +88,7 @@ export class App implements OnInit {
   ];
 
   protected readonly developer: NavItem[] = [
-    { path: '/explorer', label: 'Explorador del API', icon: 'terminal' },
+    { path: '/explorer', label: 'Explorador del API', icon: 'terminal', short: 'Explorador' },
     { path: '/activity', label: 'Actividad', icon: 'monitor_heart' },
   ];
 

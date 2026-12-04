@@ -359,7 +359,52 @@
   }
 }
 
-@media (max-width: 959.98px) {
+/* Tablet: narrower side column next to the ticket */
+@media (min-width: 600px) and (max-width: 959.98px) {
+  .layout {
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .ticket-head,
+  .ticket-body,
+  .ticket-foot {
+    padding-inline: 20px;
+  }
+
+  .raw {
+    margin-inline: 20px;
+
+    mat-panel-description {
+      display: none;
+    }
+  }
+
+  /* Reference on one line; the status goes under it */
+  .ticket-head .ref-block {
+    flex: 1 1 calc(100% - 72px);
+    min-width: 0;
+  }
+
+  .ref-line .ref {
+    font-size: 1.4rem;
+    white-space: nowrap;
+  }
+
+  /* The status goes under the reference in the narrow list */
+  .recent li a {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 6px 10px;
+
+    .chip {
+      grid-column: 2;
+      justify-self: start;
+    }
+  }
+}
+
+@media (max-width: 599.98px) {
   /* One column: look-up, ticket, then the bookings of this browser */
   .layout {
     grid-template-columns: 1fr;
