@@ -7,6 +7,8 @@ name: Limpieza de imágenes en Vercel
 on:
   push:
     branches: [master]
+    # Si solo cambia la web, la API no se redespliega (ignoreCommand de vercel.json) y no hay nada que limpiar
+    paths-ignore: ['frontend/**']
   schedule:
     - cron: '0 5 * * 1'
   workflow_dispatch:
