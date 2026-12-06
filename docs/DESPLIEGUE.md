@@ -23,9 +23,18 @@ El proyecto usa el mismo [`Dockerfile`](../Dockerfile) que en local:
 - La imagen define `SERVER_FORWARD_HEADERS_STRATEGY=framework` para respetar `X-Forwarded-Proto` y `X-Forwarded-Host`
   del proxy: así la URL del servidor en Swagger es `https://` y el botón "Try it out" funciona desde la página segura.
 - El primer acceso tras un rato sin uso tarda unos segundos (arranque de la JVM y carga de datos).
-- Cada push a `master` (al publicar una versión) despliega en producción; `develop` y las ramas `feature/*`
-  generan despliegues de vista previa, sin las variables de producción (integración Git de Vercel). Ver
+- Cada push a `master` (al publicar una versión) despliega en producción. Las demás ramas no despliegan
+  (`git.deploymentEnabled` en `vercel.json`): el plan Hobby permite 100 despliegues al día para toda la cuenta y el
+  04/12/2026 las vistas previas lo agotaron. Para una vista previa puntual, `vercel` desde la CLI. Además, como
+  los dos proyectos de Vercel (`travel-search-api` y `travel-search-web`, carpeta `frontend/`) salen de este repo, cada
+  uno se salta el build (`ignoreCommand`) si el commit no toca su parte: la API, si solo cambia `frontend/`; la web, si
+  no cambia `frontend/`. Ver
   [CONTRIBUTING.md](../CONTRIBUTING.md).
+- **Limpieza de imágenes** (`.github/workflows/vercel-image-cleanup.yml`): cada despliegue deja una imagen en el
+  Vercel Container Registry y Vercel no borra las antiguas, que acaban llenando el espacio del plan. Tras cada push a
+  `master` espera a que ese commit esté en producción y borra las imágenes más antiguas que la de producción (las más
+  nuevas, de previews, se conservan). Corre también los lunes a las 05:00 UTC y a mano desde Actions. Necesita el
+  secreto `VERCEL_TOKEN` (token de Vercel con acceso al equipo); sin él no hace nada.
 
 ## Consola web (frontend)
 
